@@ -1,0 +1,717 @@
+/* look.css — the colours and motions of the surface (rewritten 16.11.). Colours from the version until 16.11.:
+   coral = own · blue = others, Similar · pastel yellow = belongs together (nesting) · mint = password gestures.
+   Colour never alone: off = thin and grey, chosen = thick, waiting = dashed, sent = solid. */
+:root {
+  --bg: #faf9f7; --rest: #e4e2dd; --chosen: color-mix(in srgb, var(--rest) 72%, var(--sc-mid)); /* chosen: a ground slightly apart from the rest, one colour (22.11.) */ --fg: #222; --mut: #8a8984; --card: #fff; --line: #e8e6e1; --video: #2F323A;
+  --rc: #f5c6b8; --rc-stroke: #f5a08a; --sc: #d7e6f5; --sc-stroke: #8fb6e0; --sc-ink: #0C447C; --sc-deep: #082F57; --sc-mid: #a9c3e0; --sw: #d7e6f5; --sw-stroke: #8fb6e0; --sw-ink: #0C447C; --sw-deep: #082F57; /* the swarm (22.12.): blue as similar, a tone of its own once one is chosen (colours.js) */ --hold: #5fbf92; --motion: var(--sc-stroke); /* motion seen now: its own colour (blue), green is the start by itself (28.11.) */
+  --c-head: #993C1D; --c-now: #F4A58C; --c-next: #F9CDBE; --c-later: #FDEDE7; --b-now: #A8432A; --b-next: #C9694F; --b-later: #E29C86; --mark: #D85A30;
+  --nest: #FBF3DA; --nest-b: #A67C00; --nest-in: #e3c98a; --nest-in2: #d9b86a; /* brackets: a light pastel yellow, close to beige (22.11.); inside one another a little deeper */ --mint: #E1F5EE; --mint-b: #1D9E75; --mint-ink: #085041; --mint-now: #BFE8D8; --heap-blue: #bcd5ef; --heap-sand: #efe6da; /* heaps of Embedding Atlas: two more pastel tones beside mint and the nest's yellow (02.12.) */
+  --meta: #F3EAD4; --meta-b: #C9A64A; --meta-on: #EAD9A8; --meta-open: #DDC27A; --meta-ink: #5C4300; /* the metadata selection (10.12.): sand, as its rails – shut · chosen · open */
+  --loose: color-mix(in srgb, var(--ink) 16%, transparent); /* the edge of a word in no nesting (10.12.) */
+  --ink: #4A1B0C; --paper: #fffdfb; --nest-paper: #FBF3DA; /* text on chips, and what stays light under dark text in dark mode too (21.11.: ≥ 7:1) */
+}
+@media (prefers-color-scheme: dark) { :root { --bg: #171716; --rest: #2b2b29; --fg: #eeece7; --card: #222; --line: #333; --nest: #4a4330; --nest-b: #d9b24a; } }
+* { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--rest); color: var(--fg); font-family: Inter, system-ui, sans-serif; overflow: hidden;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+#screen { position: fixed; inset: 0; }
+#screen > * { position: absolute; }
+svg#take, svg#hint { inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+svg#take [data-role], svg#take .hit, svg#take .hit-dot { pointer-events: all; cursor: pointer; }
+svg#hint { pointer-events: none; }
+
+/* start (15.11.): background, then the shapes appear, then the picture fades in inside the window */
+/* 26.11.: where the take stands is never eased by CSS – picture, drawing, words and row move together by one clock (app.js slide / carry) */
+#take, #now, #row, #window, #focus { opacity: 0; transition: opacity .45s ease-out .1s; will-change: transform; }
+body.ready #take, body.ready #now, body.ready #row, body.ready #window, body.ready #focus { opacity: 1; }
+#window.gone, #focus.gone { transition: opacity .18s ease-out; }
+.gone { opacity: 0 !important; pointer-events: none !important; }
+
+/* the take window */
+#focus { background: var(--bg); } /* the empty window, before a picture: its form is a clip path (form.js outline) */
+#window { overflow: hidden; } /* the picture, as large as it covers the window, clipped to the window's form: around it nothing is seen (20.11., user) */
+#replay { background: #000; transition: filter .25s ease; } #replay.waking { filter: blur(6px) saturate(.9); } #replay.gap { filter: brightness(0); transition: none; } /* no picture lies at this moment of the take (15.12., strands.js): dark */ /* a take of the line: its small picture as poster, black at most – never the WebView's grey placeholder (20.11.) */
+.focus-edge { fill: none; stroke: var(--line); stroke-width: 1; pointer-events: none; }
+#window video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s ease, transform .5s ease; }
+/* #live is not mirrored (29.11., user): while taking I see myself as someone sitting opposite sees me – as the take is kept and played; front and back camera alike, tap-to-focus hits where it is tapped */
+#window.off video { opacity: 0; transform: scale(.35); } /* visual off: the picture fades out into the middle */
+#window #over { position: absolute; inset: auto 6% 16% 6%; width: auto; height: auto; z-index: 2; pointer-events: none; text-align: center; color: #fff; font-weight: 600; font-size: clamp(15px, 4.4vw, 26px); line-height: 1.25; text-shadow: 0 1px 3px rgba(0,0,0,.75), 0 0 12px rgba(0,0,0,.45); } #window #over p { position: static; margin: .15em 0; } #window.off #over { display: none; } /* what is written at the moment, over the picture (17.12.) */
+#window video.free { transition: none; } #under { background: #000; } /* a take whose strands are free (16.12.): the picture follows the clock frame by frame; under the one in front lies the picture behind, or the dark */
+#window.both #under { width: 50%; } #window.both #replay { left: 50%; width: 50%; } /* both pictures of the moment side by side: the one behind left, the one in front right */
+video::-webkit-media-controls { display: none !important; }
+
+/* arcs: strands only differ by their dune around the window */
+.strand { fill: none; stroke-width: 7; stroke-linecap: round; transition: stroke .2s, stroke-width .2s, opacity .2s; }
+.strand.on { stroke: var(--rc-stroke); }
+.strand.off { stroke: var(--mut); stroke-width: 3; opacity: .5; }
+.strand.live { stroke: var(--b-now); }
+.strand.grab { stroke: var(--hold); stroke-width: 9; } /* the strand that is grabbed: green, as everything held (15.12., strands.js) */
+.flow-wave { fill: none; stroke: var(--b-next); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; } .flow.loading .flow-wave { stroke-dasharray: 3 4; opacity: .55; } .flow.loading .flow-wave.done { stroke-dasharray: none; opacity: 1; } .flow.ready .flow-wave { stroke: var(--b-now); } .flow.failed .flow-wave { stroke: var(--mut); stroke-dasharray: 2 5; } /* sound → context by Whisper (26.11.) */
+.chip.heard { text-decoration: underline wavy var(--b-now) 1.2px; text-underline-offset: 1px; text-decoration-skip-ink: none; } /* a word Whisper read from the sound */
+.chip.in.maybe { background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); font-weight: 500; opacity: .85; } /* a word Whisper offers after a „jipp“ was said: taken only when chosen (10.12.) */
+.sound path { fill: none; stroke: var(--b-next); stroke-width: 0; opacity: 0; stroke-linecap: butt; pointer-events: none; transition: stroke-width .09s linear, opacity .09s linear; } /* the sound level on the audio arc (level.js, 21.11.) */
+.hit { fill: none; stroke: transparent; stroke-width: 30; } .hit.thin { stroke-width: 12; }
+.hit-dot { fill: transparent; }
+.line { fill: none; stroke: var(--rc-stroke); stroke-width: 2; opacity: .45; }
+.old { fill: none; stroke: var(--rc-stroke); stroke-width: 2; opacity: .35; stroke-linecap: round; }
+.more { font: 600 11px Inter, system-ui, sans-serif; fill: var(--mut); text-anchor: middle; }
+.thumb { fill: var(--video); stroke: none; } .thumb-edge { fill: none; stroke: var(--rc-stroke); stroke-width: 2; } .thumb-edge.now { stroke: var(--b-now); stroke-width: 4; } /* the take of a chosen line that plays in the button (28.11.) */
+.thumb-edge.saving { stroke-dasharray: 5 4; animation: run 1.2s linear infinite; } /* its wavelets are being written (17.12.): dashed and running – solid once written */
+
+/* the button */
+.button { fill: var(--card); stroke: var(--rc-stroke); stroke-width: 3; }
+.button-g.all .button { fill: var(--nest); stroke: var(--nest-b); } .button-g.all .sym { fill: var(--nest-b); } /* the line chosen, the button free (13.12.): what is taken goes to all its takes – pastel yellow, as everything that belongs together */
+.strand-all { fill: none; stroke: var(--nest-b); stroke-width: 3; stroke-linecap: round; opacity: .55; pointer-events: none; } .strand-all.every { opacity: .85; } /* how many takes of the line hold this strand: the share of the arc */
+.button-ring { fill: none; stroke: var(--rc-stroke); stroke-width: 1.5; opacity: .5; }
+.calm-base, .calm-goal { fill: var(--card); pointer-events: none; } .calm { stroke-width: 3; pointer-events: none; fill-opacity: .3; } /* the series (21.11.): countdown narrows onto the button, stillness grows to its mark */
+.calm.start { fill: var(--hold); stroke: var(--hold); } .calm.stop { fill: var(--b-now); stroke: var(--b-now); } .calm-goal { stroke: var(--b-now); stroke-width: 1.5; stroke-dasharray: 4 4; } .calm-end { fill: none; stroke: var(--b-now); stroke-width: 4; stroke-linecap: round; pointer-events: none; } /* the end: round like the button (21.11.) */ .timer-tick.start { stroke: var(--hold); }
+.motion { fill: none; stroke: var(--motion); stroke-width: 4; opacity: 0; transition: opacity .15s; pointer-events: none; } /* motion seen now (calm.js, 21.11.): bright = moving, faint = a little, gone = still */
+.timer-tick { stroke: var(--b-later); stroke-width: 1.5; stroke-linecap: round; pointer-events: none; } .timer-catch { stroke: var(--b-now); stroke-width: 3; stroke-linecap: round; pointer-events: none; } .timer-catch.ahead { opacity: .35; }
+.button-g.who .button-ring { stroke: var(--sc-ink); stroke-width: 3; opacity: 1; } /* who chosen in Similar (28.11.): the button is who */
+.button-g.carries .button-ring { stroke: var(--meta-b); stroke-width: 3; opacity: 1; } /* something chosen at who (18.12.): the button's ring in sand, as a sign in the row is filled – what is chosen stands on who's rail over it */
+/* who's rail (18.12., user: „mit Button Touch darüber Leiste in der steht was in Button ausgewählt wurde welche Sharingpoints und swarm“): over the button, in the sand of the other rails */
+.who-rail { position: absolute; z-index: 3; display: flex; align-items: center; border-radius: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1.5px solid var(--meta-b); box-sizing: border-box; padding: 0 4px; overflow: hidden; } /* a rail of the metadata selection: its edge in sand; inside only the two kinds' colours (18.12.) */
+.who-rail .who-list { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; width: 100%; height: 100%; padding: 0 2px; } .who-rail .who-list::-webkit-scrollbar { display: none; }
+.who-rail .chip.who-v { position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px; height: var(--wh); padding: 0 9px; font: 600 12px Inter, system-ui, sans-serif; border: 1.5px solid; }
+.who-rail .chip.who-v.point { border-radius: 5px; background: var(--mint); border-color: color-mix(in srgb, var(--mint-b) 45%, transparent); color: var(--mint-ink); } /* a sharing point: mint, a folder's form (rx = a fifth of its height) */
+.who-rail .chip.who-v.swarm-k { border-radius: 999px; background: var(--sw); border-color: var(--sw-stroke); color: var(--sw-ink); } /* the swarm: blue, round */
+.who-rail .chip.who-v.off { background: #ecebe6; border-color: #d3d1c7; color: var(--mut); } /* taken out: grey, its edge as before (18.12.) */
+.who-rail .chip.who-v em { font-style: normal; font-weight: 700; font-size: 10.5px; opacity: .75; } /* how many cards come from it */
+.who-rail .chip.who-v .reads { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, currentColor calc(var(--f) * 100%), transparent 0); opacity: .7; pointer-events: none; } .who-rail .chip.who-v .reads.unknown { background: linear-gradient(90deg, transparent, currentColor, transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: reads-run 1.2s linear infinite; } .who-rail .chip.who-v .reads.failed { background: var(--b-now); } @keyframes reads-run { from { background-position: -40% 0; } to { background-position: 140% 0; } } /* being read: a line along its foot fills (bloom-work) */
+.who-rail .chip.who-v .now-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--b-now); flex: none; } /* the opened take comes from it */
+.who-rail .chip.who-v.add { padding: 0; width: var(--wh); justify-content: center; background: transparent; border-style: dashed; border-color: var(--mut); color: var(--mut); border-radius: 999px; }
+.who-rail .rb { width: 12px; height: 12px; fill: #fff; stroke: currentColor; stroke-width: 1.4; } .who-rail .rb .wave { fill: none; stroke-dasharray: 1.6 1.6; }
+
+/* where a take lands, at the take like its strands (18.12.): left of the button its sharing points, right its swarm; the name inside the window */
+.lands .land-arc { fill: none; stroke-width: 7; stroke-linecap: round; } .lands.point .land-arc { stroke: var(--mint-b); opacity: .55; } .lands.swarm-k .land-arc { stroke: var(--sw-stroke); } .lands.more .land-arc { stroke: var(--mut); stroke-dasharray: 2 6; opacity: .6; } /* mint = a sharing point, blue = the swarm (18.12.) */
+.lands .land-bead { fill: #fff; stroke-width: 1.5px; pointer-events: none; } .lands.point .land-bead { stroke: var(--mint-ink); } .lands.swarm-k .land-bead { stroke: var(--sw-ink); } .lands .land-bead.wave { fill: none; stroke-dasharray: 1.6 1.6; }
+.land-held rect { stroke-width: 1.5px; } .land-held.point rect { fill: var(--mint); stroke: var(--mint-b); } .land-held.swarm-k rect { fill: var(--sw); stroke: var(--sw-stroke); } .land-held text { font: 600 12px Inter, system-ui, sans-serif; text-anchor: middle; pointer-events: none; } .land-held.point text { fill: var(--mint-ink); } .land-held.swarm-k text { fill: var(--sw-ink); } /* a piece held: its name over it, outside the window (18.12.) */
+#similar > svg.dlands { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; } .dlands .hit { fill: none; stroke: transparent; stroke-width: 26; pointer-events: stroke; cursor: pointer; }
+.button-g.auto .button-ring, .button-g.auto.recording .button-ring { stroke: var(--hold); stroke-width: 3; opacity: 1; } .button-g.auto.waits .button-ring { stroke-dasharray: 5 5; } /* the start by itself waits for a touch (a stop on the way) or motion (28.11.) */ .button.wide-edge.auto { stroke: var(--hold); } /* it starts anew by itself (20.11.) */
+.button-g.recording .button-ring { stroke: var(--b-now); stroke-width: 3; opacity: 1; stroke-dasharray: 6 5; animation: run 1.2s linear infinite; }
+.button-g.held .button { fill: var(--rc); } .button-g.held .button-ring, .button-g.auto.held .button-ring { stroke: var(--b-now); stroke-width: 5; stroke-dasharray: none; animation: none; opacity: 1; } /* held (22.12.): it runs as long as the finger stays – filled, its ring drawn through */
+.button-g.paused .button-ring { stroke-dasharray: 3 5; opacity: .9; }
+.sym { fill: var(--b-now); } .sym.rec { fill: var(--rc-stroke); } .sym-ring { fill: none; stroke: var(--mut); stroke-width: 2.5; }
+.button-pic { opacity: .75; }
+.button.wide { fill: var(--card); stroke: var(--rc-stroke); stroke-width: 3; }
+.wide-pic { opacity: .55; } .tick { stroke: var(--rc-stroke); stroke-width: 1.5; }
+.playhead { stroke: var(--b-now); stroke-width: 3; stroke-linecap: round; }
+.cut-bow { fill: none; stroke: var(--b-now); stroke-width: 3; stroke-linecap: round; } .cut-bow.row { stroke: var(--hold); } /* the mark bending into the two round ends (21.11.) */
+@keyframes run { to { stroke-dashoffset: -22; } }
+#take.fresh, #row.fresh { animation: fresh .32s ease-out; } /* ↓ on the button, not recording (09.12.): dropped a little and back, new */
+@keyframes fresh { 40% { transform: translateY(14px); opacity: .35; } 100% { transform: none; opacity: 1; } }
+#now.flick-left, #row.flick-left { animation: flick-left .26s ease-out; } #now.flick-left.far, #row.flick-left.far { animation-name: flick-left-far; } /* ← on the button (13.12.): the next of the nesting comes in from the right – a little, or the whole nesting further */
+#now.flick-down, #row.flick-down { animation: flick-down .26s ease-out; } #now.flick-down.far, #row.flick-down.far { animation-name: flick-down-far; } /* ↓ on the button (13.12.): it drops away, what stays settles from above */
+@keyframes flick-left { from { translate: 14px 0; opacity: .5; } to { translate: 0 0; opacity: 1; } } /* translate, not transform: #row keeps its own translateY(-50%) */
+@keyframes flick-left-far { from { translate: 36px 0; opacity: .3; } to { translate: 0 0; opacity: 1; } }
+@keyframes flick-down { from { translate: 0 -8px; opacity: .5; } to { translate: 0 0; opacity: 1; } }
+@keyframes flick-down-far { from { translate: 0 -20px; opacity: .25; } to { translate: 0 0; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #now[class*="flick-"], #row[class*="flick-"] { animation: none; } }
+
+/* chips (20.11.): background = when (the take now and sticky: the window's colour · next lighter · later lighter still),
+   edge = which nesting (--nc, set on each bubble; loose words: the edge of their tone) · brackets = pastel-yellow bubbles */
+.chip { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 11px; border-radius: 15px; margin: 0 2px;
+  font: 500 14px Inter, system-ui, sans-serif; color: var(--ink); background: var(--c-next); border: 1.5px solid var(--b-next); white-space: nowrap; }
+/* 10.12. (user: „Abstufung der Chips: was jetzt, was als nächstes, was irgendwann, was ganz neue Schachtelung“): the fill says when –
+   now strong · next half · later faint; the edge says which nesting and nothing else – a word in no bracket has a faint
+   neutral edge (before: the coral of its tone, the same coral as the first nesting's edge, so a loose word looked nested) */
+.chip.now, .chip.sticky { background: var(--c-now); border-color: var(--nc, var(--loose)); font-weight: 600; }
+.chip.next { border-color: var(--nc, var(--loose)); }
+.chip.later { background: var(--c-later); border-color: var(--nc, var(--loose)); color: color-mix(in srgb, var(--ink) 80%, var(--paper)); }
+#row .chip.new { background: #fff; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); } /* a word with no take yet: white, a thin pale edge (10.12., before dashed); one already taken: filled (27.11.) */
+.chip.offer { background: var(--mint); border: 1px solid color-mix(in srgb, var(--mint-b) 35%, transparent); color: var(--mint-ink); } /* an offer: a thin pale edge (10.12., before dashed) */
+#row .chip.offer, .chip.offer.now { background: var(--mint-now); } #row .chip.offer.next, .chip.offer.next { background: var(--mint); } #row .chip.offer.later, .chip.offer.later { background: color-mix(in srgb, var(--mint) 35%, #fff); } /* now · next · some time, as later (30.11.): the fill says when – also for a word no take has yet */
+.chip.offer.own, #row .chip.offer.own { border: 1.5px solid var(--mint-b); } /* one's own name and password word, taken over (30.11.): drawn through */
+.chip.typing { } /* the word being typed: in the colour of its take at once, the caret behind it (22.11.) */
+.chip.timed { position: relative; overflow: hidden; } .chip .when { position: absolute; bottom: 2px; height: 3px; border-radius: 2px; background: var(--b-now); pointer-events: none; } /* a word with its own time: where in the take (21.11.) */
+.chip.said { background: var(--b-now); color: #fff; border-color: var(--b-now); } .chip.said .when { background: #fff; }
+.open-mark { display: inline-flex; align-items: center; font: 700 22px Inter, system-ui, sans-serif; color: var(--nest-b); margin: 0 1px; } /* "(" typed, waiting for its ")" (21.11.) */
+.chip.in { position: absolute; height: 26px; font-size: 13px; padding: 0 8px; pointer-events: all; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+#now { inset: 0; pointer-events: none; }
+#row { left: 0; right: 0; height: 64px; transform: translateY(-50%); display: flex; align-items: center; overflow-x: auto; overflow-y: hidden;
+  padding: 0 40vw; scrollbar-width: none; touch-action: pan-x; }
+#row::-webkit-scrollbar { display: none; }
+#row .take { display: inline-flex; align-items: center; }
+#row .bubble { display: inline-flex; align-items: center; padding: 4px 6px; border-radius: 20px; background: var(--nest); border: 2px solid var(--nc, var(--nest-b)); margin: 0 2px; } /* a main nesting's edge 2 px (10.12.): a new nesting reads at a glance by its colour */
+#row .bubble.inner { padding: 2px 3px; border-radius: 18px; border-width: 1.5px; }
+#row .bubble .bubble { background: color-mix(in srgb, var(--nest) 72%, var(--nest-in)); } /* inside: a little deeper, outer and inner apart */
+#row .bubble .bubble .bubble { background: color-mix(in srgb, var(--nest) 50%, var(--nest-in2)); }
+#row .bubble.opening { border-style: dashed; } /* "(" typed, its ")" still to come: to the end of its level (22.11.) */
+#row .head { display: inline-flex; align-items: center; } #row .bubble > .head:empty { display: none; } /* the prefix, inside its bubble (30.11.) */
+#row .bubble.sticky { background: transparent; border-color: var(--b-now); }
+#row .gap { display: inline-block; width: 14px; height: 36px; flex: none; }
+#row.typing .gap { border-radius: 2px; background: transparent; }
+#row.typing .gap.caret { position: relative; animation: breathe 1.1s ease-in-out infinite; } #row.typing .gap.caret::after { content: ''; position: absolute; left: 50%; top: 5px; bottom: 5px; width: 3px; margin-left: -1.5px; border-radius: 1.5px; background: var(--b-now); } /* the caret: a straight bar in the middle of its gap, the same on both sides (02.12., user: it looked like an open bracket – an inset shadow on the left edge of a rounded gap) */
+#row .gap.end { width: 28px; } #row .gap.tail { width: 50vw; }
+/* not typing: a short row stands centred under the window, a long one scrolls from its start (auto margins collapse) */
+#row:not(.typing) { padding: 0 12px; } #row:not(.typing) .gap.tail { width: 0; }
+#row:not(.typing) > :first-child { margin-left: auto; } #row:not(.typing) > :last-child { margin-right: auto; }
+#row .take[data-role], #row .bubble { cursor: text; }
+#say { left: 0; top: 0; opacity: 0; width: 1px; height: 1px; font-size: 16px; border: 0; padding: 0; pointer-events: none; -webkit-user-select: text; user-select: text; touch-action: manipulation; } /* in sight (no scrolling to it), 16 px (iOS does not zoom); selectable, else iOS gives it no keyboard (30.11.) */
+#note { left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: var(--mut); font-size: 13px; pointer-events: none; padding: 0 18px; line-height: 1.35; } /* a longer line wraps (17.12.: the hint about the home screen) */
+@keyframes breathe { 50% { opacity: .5; } }
+
+/* Similar: the lagoon, the single view, the selection views at the edges */
+#similar { inset: 0; pointer-events: none; transform-origin: 50% 40%; }
+#similar.arriving { animation: lagoon-in .38s ease-out both; } /* Similar appears (26.11., user): it comes in while the take glides down */
+#similar.leaving { animation: lagoon-out .22s ease-in both; } #similar.leaving > * { pointer-events: none; }
+@keyframes lagoon-in { from { opacity: 0; transform: translateY(-18px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes lagoon-out { to { opacity: 0; transform: translateY(-12px) scale(.96); } }
+#similar > * { position: absolute; pointer-events: all; }
+.card { border-radius: 14px; overflow: hidden; background: var(--heap, var(--sc)); border: 2px solid var(--sc-stroke); animation: appear .3s ease-out both; }
+.card img, .single img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card.picked { border-color: var(--hold); border-width: 3px; }
+#similar .card, #similar .bundle { transition: opacity .6s ease; } /* how alike: the card fades slowly, never jumps (29.11., user: „von direkt langsam abfaden“) */
+#similar > .plane { inset: 0; pointer-events: none; } /* all takes on a larger plane, cut at the lagoon's edge (29.11.) */
+#similar .plane > * { position: absolute; pointer-events: all; } /* as #similar > *: the cards keep their place on the page */
+#similar .bundle.lantern .bundle-edge path { stroke-dasharray: 6 5; } .bundle-edge path { stroke: var(--nest-b); stroke-width: 4; } /* the bubble in the window's form (18.12.): its edge an SVG like a card's; a far sharing point's dashed */ /* takes of a far sharing point not here yet: no pictures until it is opened */
+#similar .card { border: 0; border-radius: 0; } /* in the window's form (21.11.): a clip path, the edge an SVG; chips kept inside the rounder corners */
+#similar .card.small .tags { left: 1px; right: 1px; bottom: 18%; } #similar .card.small .tags .chip.tag { display: block; padding: 0 2px; height: 14px; line-height: 14px; border: 0; border-radius: 7px; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; } /* a small card (a bundle of one, 29.11.): its first word in one line */
+#similar .card .tags { left: calc(4px + var(--r, 0) * 14%); right: calc(4px + var(--r, 0) * 14%); bottom: calc(4px + var(--r, 0) * 8%); justify-content: center; }
+.card-edge { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .card-edge path { fill: none; stroke: var(--age, var(--sc-stroke)); stroke-width: 4; } /* the edge in the colour of the take's age (02.12., age.js) */ .card.picked .card-edge path { stroke: var(--hold); stroke-width: 6; }
+.card.aside .card-edge path, .single.aside .single-edge path { stroke: var(--mut); stroke-dasharray: 6 5; } /* a hello set aside (22.12., user: „andere Hellos gesondert beiseite“): its edge dashed, grey */
+.tags { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; flex-wrap: wrap; gap: 2px; pointer-events: none; }
+.chip.tag { height: 19px; font-size: 11px; padding: 0 6px; background: var(--c-next); border-width: 1px; }
+#similar .card .tags .chip.tag { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; height: auto; overflow: hidden; white-space: normal; overflow-wrap: anywhere; hyphens: auto; line-height: 1.15; font-weight: 600; padding: 1px 4px; text-align: center; pointer-events: all; } /* each word its own chip; too long = smaller, then a second line (26.11.); tapped = its context into the take */
+.single-words { position: absolute; display: flex; justify-content: safe center; gap: 3px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; padding: 0 10px; pointer-events: all; } .single-words::-webkit-scrollbar { display: none; } .single-words .chip.tag { flex: none; height: 24px; font-size: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.18); } /* all words of the result shown single (26.11.) */
+.single { overflow: hidden; background: transparent; pointer-events: all; } /* its form is a clip path (the take's form), its edge an SVG */
+.single-edge { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .single-edge path { fill: none; stroke: var(--sc-stroke); stroke-width: 6; }
+/* a note shown whole in the single view (05.12., note-view.js): paper and ink as on a chip (light in dark mode too), in the window's form;
+   blue = what links (a page, a link, the bullets), coral = its tags (chips), pastel yellow = what is set apart (a quote, a marked word) */
+#similar > .single.reads, #similar > svg.single-chosen { pointer-events: none; } /* the note under it takes the touches; the words and the edge stay on top (the ground of what is chosen never took a touch of its own) */
+#notepage { background: var(--paper); color: var(--ink); pointer-events: all; --rule: color-mix(in srgb, var(--ink) 14%, var(--paper)); }
+#notepage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--low, 44px) + 16px); background: linear-gradient(to bottom, transparent, var(--paper) 60%); pointer-events: none; } /* under its words along the lower edge the text fades */
+.np-in { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: none; padding: var(--py, 14px) var(--px, 14px) calc(var(--low, 44px) + var(--py, 14px)); font: 400 calc(13.5px * var(--k, 1))/1.42 Inter, system-ui, sans-serif; overflow-wrap: anywhere; }
+.np-in::-webkit-scrollbar { display: none; } .np-in { animation: rail-in .22s ease-out both; } /* it comes when it is read: faded in */
+.np-title { font-weight: 700; font-size: 1.3em; line-height: 1.2; margin: 0 0 .45em; }
+.np-props { margin: .15em 0 .5em; font-size: .88em; } .np-props div { display: flex; gap: .6em; } .np-props em { flex: none; font-style: normal; color: var(--mut); } .np-c .np-props { margin: .1em 0 0; }
+.np-b { display: flex; align-items: flex-start; gap: .5em; padding: .14em 0 .14em calc(var(--d, 0) * 1.15em); /* nested by its depth; a thin line down from every bullet above it */
+  background: repeating-linear-gradient(90deg, transparent 0 calc(.19em - .5px), var(--rule) calc(.19em - .5px) calc(.19em + .5px), transparent calc(.19em + .5px) 1.15em) 0 0 / calc(var(--d, 0) * 1.15em) 100% no-repeat; }
+.np-dot { flex: none; width: .38em; height: .38em; margin-top: .52em; border-radius: 50%; background: var(--sc-stroke); } .np-n { flex: none; min-width: 1.2em; font-style: normal; color: var(--mut); }
+.np-c { flex: 1; min-width: 0; } .np-p { padding-top: .3em; padding-bottom: .3em; }
+.np-h .np-c { font-weight: 700; line-height: 1.25; } .np-h1 .np-c { font-size: 1.25em; } .np-h2 .np-c { font-size: 1.15em; } .np-h3 .np-c { font-size: 1.06em; }
+.np-q .np-c { background: var(--nest-paper); border-left: 3px solid color-mix(in srgb, var(--ink) 35%, var(--nest-paper)); border-radius: 0 6px 6px 0; padding: .1em .5em; }
+.np-box { display: inline-block; width: .85em; height: .85em; margin-right: .4em; vertical-align: -.08em; border: 1.5px solid var(--b-next); border-radius: 3px; }
+.np-done .np-box { background: var(--hold); border-color: var(--hold); } .np-done .np-c { color: var(--mut); text-decoration: line-through; }
+.np-page { background: var(--sc); border-radius: 5px; padding: 0 .28em; -webkit-box-decoration-break: clone; box-decoration-break: clone; } .np-link { text-decoration: underline; text-decoration-color: var(--sc-stroke); text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+.np-in .chip.tag { display: inline-flex; vertical-align: baseline; margin: 0 1px; pointer-events: all; }
+.np-in code, .np-in pre { font: 400 .88em/1.35 ui-monospace, Menlo, Consolas, monospace; background: color-mix(in srgb, var(--ink) 8%, var(--paper)); border-radius: 5px; } .np-in code { padding: 0 .3em; } .np-in pre { margin: .25em 0; padding: .45em .6em; white-space: pre-wrap; }
+.np-in mark { background: var(--nest-paper); color: inherit; } .np-ref, .np-more { color: var(--mut); } .np-ref.found { color: inherit; border-bottom: 1.5px dotted var(--mut); } .np-more { padding: .4em 0; } .np-rule hr { flex: 1; border: 0; border-top: 1.5px solid var(--rule); margin: .55em 0; }
+.np-file { border: 1.5px dashed var(--sc-stroke); border-radius: 8px; padding: 0 .4em; color: var(--mut); } /* embedded, and no take yet: dashed, as everything that waits */
+.np-embed { display: block; position: relative; margin: .35em 0; border-radius: 10px; overflow: hidden; background: var(--video) center / contain no-repeat; width: min(100%, calc(var(--h, 320px) * .78 * var(--ar, 1))); aspect-ratio: var(--ar, 1); } /* an embedded take: plays where it stands – 1:1 as a take of Sign and as its wake, its own form once the video says it; at most 78 % of the window high */
+.np-embed video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.np-embed::after { content: ''; position: absolute; left: 50%; top: 50%; border-style: solid; border-width: .7em 0 .7em 1.15em; border-color: transparent transparent transparent var(--paper); transform: translate(-40%, -50%); filter: drop-shadow(0 1px 3px rgba(0,0,0,.35)); }
+.np-embed.on::after, .np-embed.pic::after, .np-embed.still::after { display: none; } .np-embed.still { aspect-ratio: auto; padding: .3em .6em; color: var(--paper); } .np-embed.still::before { content: attr(data-name); }
+.np-in pre.np-raw { margin: 0; padding: 0; white-space: pre-wrap; tab-size: 2; font: 400 .9em/1.4 ui-monospace, Menlo, Consolas, monospace; background: none; } /* as written: a tab as wide as Logseq's two blanks */
+.np-page.down, .np-link.down, .np-embed.down { filter: brightness(.88); }
+#pickvideo { object-fit: cover; background: var(--sc); pointer-events: none; transition: filter .25s ease; } #pickvideo.waking { filter: blur(6px) saturate(.9); } /* the wake (96 px) soft until the first frame (10.12.) */
+.single video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.empty { text-align: center; color: var(--sc-stroke); font-size: 28px; }
+.sel { width: 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, system-ui, sans-serif;
+  color: var(--mut); background: var(--card); border: 1.5px dashed var(--mut); opacity: .7; }
+.sel.on { color: var(--sc-ink); background: var(--sc); border: 2px solid var(--sc-stroke); opacity: 1; }
+.sel.open { box-shadow: 0 0 0 3px var(--sc); }
+/* Similar's four senses (26.11.): a pale grip in the middle of each edge, filled while something of it is chosen;
+   open = its rail along that edge, one arrow at its head for the order */
+/* the four senses in one row at the top (27.11.): sign alone = nothing chosen · filled with what is chosen = chosen · dark = open. 28 px high, a finger gets 39 px (::after) */
+.quick, #similar > .quick { position: absolute; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 6px; pointer-events: none; z-index: 2; } /* letters far left · dune and who in the middle · date far right; only the four take a finger */
+.quick > .q:first-child { justify-self: start; } .quick > .q:last-child { justify-self: end; } .quick .q-mid { display: flex; gap: 6px; min-width: 0; justify-content: center; }
+.quick .q { position: relative; pointer-events: auto; flex: 0 1 auto; min-width: 36px; max-width: 108px; height: 28px; padding: 0 9px; box-sizing: border-box; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font: 600 13px Inter, system-ui, sans-serif; color: color-mix(in srgb, var(--ink) 62%, var(--paper)); background: color-mix(in srgb, var(--paper) 88%, transparent); border: 1.5px solid color-mix(in srgb, var(--sc-stroke) 50%, transparent); white-space: nowrap; transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .12s ease; }
+.quick .q::after { content: ''; position: absolute; inset: -3px -3px -8px; }
+.quick .q i { flex: none; font-style: normal; }
+.quick .q { flex-shrink: 0; }
+/* 28.11. (user): the three signs in the design of the button – a round white disc with a coral ring, 30 px */
+.quick .q { width: 30px; min-width: 30px; max-width: 30px; height: 30px; padding: 0; border-radius: 50%; background: var(--meta); border: 2px solid var(--meta-b); color: var(--meta-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--meta-b) 20%, transparent); font-size: 14px; } /* the metadata selection's own pastel (10.12., user: „neue Pastellfarbe“): the sand of its rails – the sign and its rail one piece */
+.quick .q.on { background: var(--meta-on); border-color: var(--meta-ink); color: var(--meta-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--meta-b) 38%, transparent); } /* something chosen there, or the lagoon arranged by it */
+.quick .q.open { background: var(--meta-open); border-color: var(--meta-ink); color: var(--meta-ink); }
+/* a finger rests on it (touch.js, 27.11.): a little darker; the senses in the row a little smaller too */
+.chip.down, .kind-bubble.down, .bundle.down, #similar .card.down, .rail-list span.down, .rail-order.down, .key.down, .cal-day.down, .cal-title.down, .cal-year.down, .quick .q.down, #sharing-html .card.down { filter: brightness(.88); }
+.quick .q.down { transform: scale(.93); }
+.rail { position: absolute; display: flex; background: color-mix(in srgb, var(--nest) 70%, var(--heap-sand)); border: 1.5px solid color-mix(in srgb, var(--nest-b) 35%, var(--nest)); /* 06.12. (user: „die leisten sollen in einem gelbpastell beige sein“) */ border-radius: 16px; overflow: hidden; animation: rail-in .22s ease-out both; }
+.rail.upright { flex-direction: column; align-items: stretch; animation: rail-down .24s ease-out both; } /* unfolds from its sign in the row */ .rail.upright { z-index: 3; } /* 30.11.: it begins in its sign of the row and reaches down over the take window to the screen's edge */
+.rail.upright.slim .rail-list.scaled { position: relative; flex: 1 1 auto; margin: 4px 0 8px; } .rail.upright.slim .rail-list.scaled span { position: absolute; left: 0; right: 0; flex: none; max-height: none; } .rail.upright.slim .rail-list.scaled span i { height: 100%; margin: 0 auto; } .rail-list.scaled .month-at { position: absolute; left: 9px; right: 9px; height: 1.5px; border-radius: 1px; background: var(--sc-stroke); opacity: .55; } /* the date over the whole length, as it lies in time (30.11.) */
+@keyframes rail-down { from { clip-path: inset(0 0 calc(100% - 36px) 0 round 16px); } to { clip-path: inset(0 0 0 0 round 16px); } } /* 16.12. (user: „nur das eine Symbol bestehen bleiben wo zuvor und die Leiste darum darunter“): the sign stands from the first frame where it stood in the row, the rail unfolds under it */
+/* the date's rail (27.11., narrow 28.11.) and the letters' (A–Z, 28.11.): everything on it at once, no scrolling; the date a
+   bar without numbers, the marked part filled with the number of its first and last day on it */
+.rail.upright.span .rail-list { overflow: visible; touch-action: none; padding: 0; }
+.rail.upright.slim .rail-list span { position: relative; flex: 1 1 0; min-height: 0; height: auto; max-height: 22px; margin: 0; padding: 0; border-radius: 0; background: none; }
+.rail.upright.slim .rail-list span i { display: block; width: 12px; height: calc(100% - 2px); margin: 1px auto; border-radius: 3px; background: color-mix(in srgb, var(--sc) 75%, var(--paper)); transition: background-color .12s ease; }
+.rail.upright.slim .rail-list span.on { background: none; } .rail.upright.slim .rail-list span.on i { height: 100%; margin: 0 auto; border-radius: 0; background: var(--sc-stroke); }
+.rail.upright.slim .rail-list span.end b { position: absolute; left: 2px; right: 2px; top: 50%; transform: translateY(-50%); height: 16px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--sc-stroke); color: #fff; font: 600 10px Inter, system-ui, sans-serif; z-index: 1; }
+.rail.upright.slim .rail-list span.month { flex: 0 0 7px; max-height: 7px; } .rail.upright.slim .rail-list span.month::before { content: ''; position: absolute; left: 9px; right: 9px; top: 3px; height: 1.5px; border-radius: 1px; background: var(--sc-stroke); opacity: .55; }
+.rail.upright.letters .rail-list span { flex: 1 1 0; min-height: 0; height: auto; max-height: 40px; margin: 0 3px; border-radius: 6px; font-size: 12px; line-height: 1; }
+.rail.upright.letters .rail-list span.none { color: color-mix(in srgb, var(--ink) 30%, var(--paper)); }
+.rail.upright.letters.runs .rail-list span { margin: 0; letter-spacing: -0.04em; white-space: nowrap; } /* a short rail: runs of three, A–C … Y–Z, one under the other (18.12.) */
+.rail.upright.letters .rail-list { padding: 4px 0 8px; } .rail.upright.letters .rail-list span { font-size: var(--lf, 12px); } /* every letter written, as large as its row allows (10.12.) */
+.rail.upright.letters.dual .rail-list { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 13), minmax(0, 1fr)); } .rail.upright.letters.dual .rail-list span { margin: 0; min-width: 0; max-height: none; } /* two columns, A–M · N–Z, when one is too tight (10.12.) */ .rail.upright.letters .rail-list span.on { position: relative; background: none; overflow: visible; }
+.rail.upright.letters .rail-list span.on b { position: absolute; left: 3px; right: 3px; top: 50%; transform: translateY(-50%); height: 16px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--sc-stroke); color: #fff; font: 600 11px Inter, system-ui, sans-serif; z-index: 1; }
+.rail.lying { flex-direction: row; align-items: center; }
+.rail-order { flex: none; display: flex; align-items: center; justify-content: center; font: 700 15px Inter, system-ui, sans-serif; font-style: normal; color: var(--meta-ink); background: var(--meta-on); }
+.rail.upright .rail-order { align-self: center; width: 24px; height: 24px; margin: 3px 0 2px; border-radius: 50%; font-size: 13px; } /* the same as under ◎: a round arrow of 24 px under the sign (02.12., user: „Pfeil und Icon gleich groß zwischen Anfangsbuchstaben, Ort, Datum“) */ /* the letters' and the date's rails narrow: 26 px instead of 40 and 36 (02.12., user: „können viel schmaler“) */ .rail.lying .rail-order { width: 34px; align-self: stretch; border-right: 1.5px solid var(--sc-stroke); }
+.rail-list { flex: 1; display: flex; scrollbar-width: none; overscroll-behavior: contain; } .rail-list::-webkit-scrollbar { display: none; }
+.rail.upright .rail-list { flex-direction: column; overflow-y: auto; touch-action: pan-y; padding: 2px 0 8px; } .rail.lying .rail-list { flex-direction: row; align-items: center; gap: 6px; overflow-x: auto; touch-action: pan-x; padding: 0 8px; height: 100%; }
+.rail.upright .rail-list span { flex: none; height: 26px; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, system-ui, sans-serif; color: var(--ink); margin: 0 3px; border-radius: 9px; } /* --ink on --paper: both stay as they are in dark mode (≥ 7:1) */
+.rail.upright .rail-list span.head { height: 22px; margin-top: 4px; font-size: 11px; font-weight: 700; color: color-mix(in srgb, var(--ink) 62%, var(--paper)); letter-spacing: .02em; }
+.rail.upright .rail-list span.on { background: var(--sc-stroke); color: #fff; }
+.rail .none { color: var(--sc-stroke); font-size: 20px; padding: 0 10px; }
+.rail.map { background: color-mix(in srgb, var(--sc) 30%, var(--paper)); } .rail.map .rail-list { flex-wrap: nowrap; }
+/* the map's order (near → far) is a small round sign in its corner, the map fills the rail (29.11., user: „warum öffnet sich da das Feld mit Richtungspfeil“) */
+.rail.map { position: relative; } .rail.lying.map .rail-order { position: absolute; left: 6px; top: 3px; width: 24px; height: 24px; align-self: auto; border: 1.5px solid var(--sc-stroke); border-radius: 50%; font-size: 13px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.map-space { position: absolute; left: 0; top: 0; perspective: 1100px; perspective-origin: 50% 30%; } .map-plane { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 55%; transition: transform .25s ease-out; will-change: transform; } .map-plane .dune-map { position: absolute; left: 0; top: 0; } .map-plane .disc { position: absolute; border-radius: 50%; background: color-mix(in srgb, var(--sc-stroke) 30%, var(--paper)); border: 1px solid var(--sc-stroke); pointer-events: none; } .map-plane .disc.on { background: var(--sc-stroke); } .map-plane .stem { position: absolute; width: 1px; transform-origin: 0 0; transform: rotateX(-90deg); background: color-mix(in srgb, var(--sc-stroke) 45%, transparent); pointer-events: none; } .map-time { position: absolute; transform-style: preserve-3d; pointer-events: none; } .map-time .axis { position: absolute; left: 0; top: 0; width: 1.5px; transform-origin: 0 0; transform: rotateX(-90deg); background: var(--sc-ink); } .map-time .tick { position: absolute; left: 4px; top: -7px; white-space: nowrap; font: 600 10px Inter, system-ui, sans-serif; color: var(--sc-ink); background: color-mix(in srgb, var(--paper) 85%, transparent); padding: 0 3px; border-radius: 4px; transform-origin: 0 50%; }/* the map in space, time above it (30.11.): only CSS transforms change while it turns */
+.dune-took line { stroke: var(--nest-b); stroke-width: 1.2; opacity: .6; pointer-events: none; } .dune-took .took.direct, .dune-took .took.relay { stroke-dasharray: 3 2.5; } .dune-took .took.api { stroke-dasharray: 1 2.5; } .dune-one circle, .dune-one rect { fill: var(--paper); stroke: var(--nest-b); stroke-width: 1.5; } .dune-one circle.inner { fill: none; stroke-width: 1; } .dune-one.startpoint circle:not(.inner) { stroke-width: 1.8; } .dune-one.direct circle { stroke-dasharray: 3.5 2; } .dune-one.relay circle { stroke-dasharray: 1.2 2; } .dune-one.api rect { fill: var(--nest-paper); } .dune-one.on circle:not(.inner), .dune-one.on rect { fill: var(--nest-paper); stroke-width: 2.5; } .dune-map .dune-one text { font: 600 8px Inter, system-ui, sans-serif; fill: var(--ink); } .dune-map .dune-ways text { font: 600 9px Inter, system-ui, sans-serif; fill: var(--ink); text-anchor: start; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; } .dune-ways .dune-one circle, .dune-ways .dune-one rect { stroke-width: 1.2; } .dune-who.api rect { fill: var(--nest-paper); stroke: var(--nest-b); stroke-width: 1.5; } .dune-way circle { fill: var(--paper); stroke: var(--sc-stroke); stroke-width: 1.2; } .dune-way path { fill: var(--sc-ink); } /* how someone came in (29.11.): double ring = Startpoint, solid = on site, dashed = from outside by a Startpoint, dotted = from outside by someone within, square = another system; a line = who took whom in */
+.dune-who.point rect { fill: var(--paper); stroke: var(--sc-stroke); stroke-width: 1.5; } .dune-who.point.on rect { fill: var(--sc-stroke); } /* a sharing point where its takes were made (05.12.): a card, blue as every card */ .dune-who circle { fill: var(--nest-paper); stroke: var(--nest-b); stroke-width: 1.5; } .dune-who.rule circle { stroke-dasharray: 3 2.5; } .dune-who.on circle { fill: var(--nest-b); } .dune-map .dune-who text { font: 600 8.5px Inter, system-ui, sans-serif; fill: var(--ink); } .dune-map .dune-who text.n { font-size: 8px; fill: var(--sc-ink); text-anchor: start; paint-order: stroke; stroke: var(--paper); stroke-width: 2.5px; } /* a group where it took someone in (29.11.): yellow as who everywhere, dashed = its rule names the dune and nobody is there in this time; the small number = the someones who met there */
+.dune-me { fill: var(--sc-stroke); stroke: #fff; stroke-width: 2; pointer-events: none; } .dune-me-halo { fill: color-mix(in srgb, var(--sc-stroke) 25%, transparent); pointer-events: none; } .dune-me-ring { fill: none; stroke: var(--sc-stroke); stroke-width: 2.5; pointer-events: none; } /* the dot takes no touch: the hexagon under it is tapped */ .dune-hex.none { fill: transparent; stroke-dasharray: 3 3; }
+.map-land { position: absolute; top: 0; left: 0; right: 0; } /* the land in its rail, the line to write a dune under it (30.11.) */
+.map-nodune { position: absolute; left: 3px; top: 50%; transform: translateY(-50%); cursor: pointer; } .map-nodune svg { width: 100%; height: 100%; display: block; overflow: visible; } .map-nodune polygon { fill: var(--paper); stroke: var(--sc-stroke); stroke-width: 1.5; stroke-dasharray: 3 3; } .map-nodune text { font: 600 12px Inter, system-ui, sans-serif; fill: var(--sc-ink); text-anchor: middle; } .map-nodune.on polygon { fill: var(--sc-stroke); fill-opacity: .7; stroke-dasharray: none; } .map-nodune.on text { fill: #fff; } .map-nodune::after { content: ''; position: absolute; inset: -4px; }
+.over-panel.dune .map-nodune { left: 12px; top: 58px; transform: none; } .rail.map .map-nodune { left: 4px; top: 4px; transform: none; } .map-nodune.empty { opacity: .45; pointer-events: none; } /* the free corner, always (30.11.) */
+.quick .q-head { position: relative; display: inline-flex; pointer-events: auto; } .quick .q-head .q { box-shadow: none; width: 24px; min-width: 24px; max-width: 24px; height: 24px; margin: 1px 0 0; font-size: 12px; } .quick .q-head::before { content: ''; position: absolute; left: -1px; right: -1px; top: -3px; height: 59px; border-radius: 14px; background: color-mix(in srgb, var(--paper) 86%, transparent); border: 1.5px solid var(--meta-b); z-index: -1; } .quick .q-head .rail-order { position: absolute; left: 0; top: 29px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--meta-on); border: 0; color: var(--meta-ink); font-size: 13px; font-style: normal; pointer-events: auto; } .quick .q i .arrowhead { width: 15px; height: 15px; fill: currentColor; display: block; } /* the map's sign = the own position, ringed while on; its arrow under it as the date's (30.11.) */
+.rail.upright .rail-sign { position: relative; flex: none; align-self: center; box-sizing: border-box; margin: 0 0 3px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--meta-open); color: var(--meta-ink); border: 2px solid var(--meta-ink); font: 600 14px Inter, system-ui, sans-serif; pointer-events: auto; } .quick .q.gone { visibility: hidden; transition: none; } /* the same sign as in the row, at the same spot (16.12.): one sign, the row's own hidden at once */ .rail.upright .rail-sign i { font-style: normal; } .rail.upright .rail-sign + .rail-order { border-top: 1.5px solid var(--meta-b); } /* the sign at the rail's top, its arrow under it (30.11.) */
+.map-write { position: absolute; left: 6px; right: 6px; bottom: 3px; height: 22px; box-sizing: border-box; border: 1.5px solid var(--nest-b); border-radius: 11px; padding: 0 10px; font: 500 12px Inter, system-ui, sans-serif; color: var(--ink); background: var(--nest); outline: none; pointer-events: auto; } .map-write::placeholder { color: var(--mut); } .map-write:focus { transform: translateY(var(--map-lift, 0px)); z-index: 9; box-shadow: 0 2px 10px rgba(0,0,0,.16); } /* while written: right above the keyboard (app.js liftField, 18.12.) */ .area-trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; } .area-trail polyline { fill: none; stroke: var(--sc-stroke); stroke-width: 22px; stroke-linecap: round; stroke-linejoin: round; opacity: .35; } .area-trail polygon { fill: var(--sc-stroke); fill-opacity: .45; stroke: var(--sc-stroke); stroke-width: 1.5; stroke-linejoin: round; } .area-trail polygon.off { fill: var(--paper); fill-opacity: .6; stroke-dasharray: 4 3; } /* 05.12.: each area shows under the finger at once – filled = it joins what is chosen, pale and dashed = it leaves */ /* the finger's way while it marks areas (02.12.) */ .over-panel.dune .map-write { left: 14px; right: 14px; bottom: 14px; height: 34px; border-radius: 20px; font-size: 14px; } /* a dune written at the map's lower edge (30.11.); as the nesting bubble – pastel yellow, its edge (02.12., user) */
+@keyframes rail-in { from { opacity: 0; } to { opacity: 1; } }
+.sel.strand-sel { position: absolute; }
+.lagoon-chosen { position: absolute; background: var(--chosen); border-radius: 18px; pointer-events: none; } /* the lagoon chosen: its ground tinted (22.11.) */
+.single-chosen { position: absolute; pointer-events: none; overflow: visible; } .single-chosen path { fill: var(--chosen); stroke: none; } /* the element chosen */
+.fan-back { fill: var(--rest); fill-opacity: .94; } .fan-row { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; } /* the older lines fanned out (22.11.) */
+.fan-label { font: 600 13px Inter, system-ui, sans-serif; fill: var(--ink); dominant-baseline: central; pointer-events: none; } .fan-label.none { fill: var(--mut); } .fan-count { font: 500 10px Inter, system-ui, sans-serif; fill: var(--mut); pointer-events: none; } .fan-more { fill: none; stroke: var(--mut); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; } /* what a row holds, how many, more beside (26.11.) */
+.chosen-band { fill: none; stroke: var(--chosen); stroke-linecap: round; pointer-events: none; } .chosen-rim { fill: var(--chosen); stroke: none; pointer-events: none; } /* a line, the take in the button */
+/* templates, series, saved similar (21.11.): one bubble each where they are used – row end, line end, top of Similar */
+.kind-bubble { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 30px; padding: 0 10px; margin-left: 6px; border-radius: 15px; background: var(--nest-paper); border: 2px dashed var(--nest-b); font: 700 14px Inter, system-ui, sans-serif; color: var(--ink); }
+.kind-bubble b { font: 600 12px Inter, system-ui, sans-serif; } .kind-bubble.in-similar { margin: 0; }
+.kind-dot circle { fill: var(--nest-paper); stroke: var(--nest-b); stroke-width: 2; stroke-dasharray: 4 3; } .kind-dot text { font: 700 12px Inter, system-ui, sans-serif; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; } .kind-dot text.n { font-size: 9px; }
+.dune-hex { fill: var(--sc); fill-opacity: .85; stroke: var(--sc-stroke); stroke-width: 1.5; } .dune-hex.on { fill: var(--sc-stroke); fill-opacity: .7; } .dune-map text { font: 600 12px Inter, system-ui, sans-serif; fill: var(--sc-ink); text-anchor: middle; pointer-events: none; } /* Ort as a map (22.11.), in its band at the top (26.11.) */
+/* who (26.11.): a sharing point = a pastel bubble with its persons in it; what one only sees is pale */
+/* the base map under the hexagons (26.11., basemap.js): land pale, water blue, borders dashed, towns small */
+.dune-map { position: relative; display: block; overflow: hidden; border-radius: 10px; background: color-mix(in srgb, var(--sc) 55%, var(--paper)); }
+.dune-map.globe { background: var(--paper); } .globe-sea { fill: color-mix(in srgb, var(--sc) 55%, var(--paper)); stroke: var(--sc-stroke); stroke-width: 1.5px; } /* the world as a globe (06.12.) */
+.base-land { fill: var(--paper); stroke: none; } .base-water { fill: color-mix(in srgb, var(--sc) 70%, var(--sc-stroke)); stroke: none; }
+.base-border { fill: none; stroke: var(--mut); stroke-width: 1; stroke-dasharray: 4 3; opacity: .6; }
+.base-river { fill: none; stroke: color-mix(in srgb, var(--sc-stroke) 75%, var(--paper)); stroke-width: 1; stroke-linejoin: round; } .base-river.big { stroke-width: 1.8; }
+.base-town { fill: var(--ink); opacity: .55; } .dune-map .base-name { text-anchor: start; font: 500 11px Inter, system-ui, sans-serif; fill: var(--ink); opacity: .7; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; pointer-events: none; }
+.dune-map .dune-hex { fill-opacity: .55; }
+/* a sense over everything (26.11., paint-over.js) */
+.dune-who.person rect { fill: var(--rc); stroke: var(--rc-stroke); stroke-width: 1.5px; } .dune-who.person text { fill: var(--rc-stroke); font: 600 10px Inter, system-ui, sans-serif; text-anchor: middle; } .dune-who.person .name { font-weight: 500; font-size: 10px; } .dune-who.person.edge rect { stroke-dasharray: 3 2; } /* her dune in the moment (08.12.) */
+.sw-dune { position: absolute; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 600 12px/1 system-ui, sans-serif; font-style: normal; color: var(--rc-stroke); background: var(--card); box-shadow: 0 0 0 1.5px var(--rc-stroke); pointer-events: auto; z-index: 2; } .sw-dune { background: var(--rc-stroke); color: var(--card); } /* the dune in the moment at her bubble (08.12.): mine goes to her */
+#over { inset: 0; pointer-events: none; z-index: 4; } #over.on-share { z-index: 7; } /* the map opened from the sharing menu lies over it (08.12.) */
+#over > * { position: absolute; pointer-events: all; }
+.over-panel { border-radius: 22px; background: var(--paper); box-shadow: 0 8px 30px rgba(0,0,0,.18); border: 1.5px solid var(--sc-stroke); overflow: hidden; animation: over-in .26s ease-out both; backdrop-filter: blur(6px); }
+@keyframes over-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.over-panel .dune-map { border-radius: 20px; }
+.over-body { position: absolute; left: 0; width: 100%; }
+.over-land { position: absolute; top: 0; bottom: 0; } .over-panel > .rail { z-index: 1; } /* the large map between the letters and the date (06.12.) */
+.over-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; color: var(--sc-stroke); }
+.cal { position: absolute; inset: 0; overflow-y: auto; touch-action: pan-y; padding: 14px 16px 60px 16px; overscroll-behavior: contain; scrollbar-width: none; } .cal::-webkit-scrollbar { display: none; }
+.cal-year { font: 700 15px Inter, system-ui, sans-serif; color: var(--mut); margin: 6px 0 4px; display: inline-block; padding: 2px 8px; border-radius: 9px; } .cal-year.on { background: var(--sc-stroke); color: #fff; }
+.cal-month { margin: 0 0 14px; } .cal-title { font: 700 14px Inter, system-ui, sans-serif; color: var(--ink); display: inline-block; padding: 3px 8px; border-radius: 9px; margin-bottom: 4px; } .cal-month.on .cal-title { background: var(--sc-stroke); color: #fff; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; } .cal-head { font: 600 10px Inter, system-ui, sans-serif; color: var(--mut); text-align: center; }
+.cal-day { position: relative; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; } .cal-day b { position: relative; font: 600 12px Inter, system-ui, sans-serif; color: var(--ink); } .cal-day.empty b { color: var(--mut); opacity: .5; font-weight: 400; }
+.cal-day em { position: absolute; border-radius: 50%; background: var(--sc); border: 1.5px solid var(--sc-stroke); } .cal-day.on { background: var(--sc-stroke); } .cal-day.on b { color: #fff; } .cal-day.on em { background: transparent; border-color: #fff; }
+.letters-over { position: absolute; inset: 0; padding: 12px 18px 18px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 10px; align-content: start; overflow-y: auto; touch-action: pan-y; }
+.letters-over .key { position: relative; height: 58px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font: 700 22px Inter, system-ui, sans-serif; color: var(--ink); background: var(--paper); border: 1.5px solid var(--sc-stroke); }
+.letters-over .key i { position: absolute; right: 6px; bottom: 4px; font: 600 10px Inter, system-ui, sans-serif; font-style: normal; color: var(--mut); } .letters-over .key.on { background: var(--sc-stroke); color: #fff; } .letters-over .key.on i { color: #fff; } .letters-over .key.none { opacity: .3; border-style: dashed; }
+/* how far Similar looks (21.11.): the halo round the take, the rings with sectors over it */
+.halo { fill: none; stroke: var(--sc-stroke); stroke-opacity: .45; stroke-linecap: round; pointer-events: none; } .halo.later { stroke: var(--mut); stroke-opacity: .25; }
+.range-back { fill: var(--paper); fill-opacity: .93; stroke: var(--sc-stroke); stroke-width: 1.5; }
+.range-ring { fill: var(--paper); stroke: var(--sc-stroke); stroke-width: 1; } .range-ring.on { fill: var(--sc-stroke); fill-opacity: .45; } .range-ring.later { opacity: .35; }
+.range-sign { font: 700 14px Inter, system-ui, sans-serif; fill: var(--sc-ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; } .range-take { fill: var(--mut); pointer-events: none; } .sel.kind { font-weight: 700; }
+#sharing-html .card.suggest { box-shadow: 0 0 0 4px var(--hold); animation: breathe 1.4s ease-in-out infinite; } /* the person of the single view (21.11.) */
+.bundle { position: absolute; border-radius: 0; background: var(--nest-paper); border: 0; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 3px; padding: 20px 4px 4px; overflow: hidden; animation: appear .3s ease-out both; }
+.bundle b { position: absolute; top: 3px; left: 6px; right: 6px; font: 600 11px Inter, system-ui, sans-serif; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.bundle img { border-radius: 4px; object-fit: cover; } .bundle i { position: absolute; right: 6px; bottom: 3px; font: 600 10px Inter, system-ui, sans-serif; font-style: normal; color: var(--ink); background: var(--paper); border-radius: 8px; padding: 0 4px; }
+/* 28.11. (user): the lagoon arranged – a bubble's size says how many it holds; two senses = a grid; the dune = the map with a bubble on every area */
+.bundle.small { padding: 0; align-content: center; gap: 0; border-radius: 30%; } .bundle.small b { position: static; flex: 0 0 100%; font-size: 10.5px; line-height: 1.15; padding: 0 2px; box-sizing: border-box; } .bundle.small i { position: static; background: none; padding: 0; font-size: 9.5px; opacity: .8; }
+#similar > .axis { display: flex; align-items: center; justify-content: center; font: 600 10.5px Inter, system-ui, sans-serif; color: color-mix(in srgb, var(--ink) 70%, var(--paper)); white-space: nowrap; overflow: hidden; box-sizing: border-box; }
+#similar > .axis.row { justify-content: flex-end; padding-right: 5px; text-overflow: ellipsis; } #similar > .axis.col { font-size: 9.5px; }
+#similar > .axis.row.right { justify-content: flex-start; padding: 0 0 0 5px; } /* the date's names at the right, beside its rail (18.12.) */
+#similar > .axis.down { color: var(--ink); }
+#similar > .cell { display: flex; align-items: center; justify-content: center; }
+.cell i { display: flex; align-items: center; justify-content: center; border-radius: 50%; box-sizing: border-box; background: var(--nest-paper); border: 1.5px solid var(--nest-b); font: 600 10px Inter, system-ui, sans-serif; font-style: normal; color: var(--ink); animation: appear .3s ease-out both; transition: width .25s ease, height .25s ease; }
+.cell.down i { filter: brightness(.88); transform: scale(.93); }
+#similar > .lagoon-map { border-radius: 10px; overflow: hidden; background: var(--card); } .lagoon-map svg { display: block; }
+#similar > .area { display: flex; align-items: center; justify-content: center; border-radius: 50%; box-sizing: border-box; background: var(--sc); border: 2px solid var(--sc-ink); color: var(--sc-ink); font: 600 12px Inter, system-ui, sans-serif; animation: appear .3s ease-out both; }
+#similar > .area.none { border-radius: 14px; border-style: dashed; background: var(--paper); font-size: 10.5px; white-space: nowrap; }
+#similar > .area-part { display: flex; align-items: center; justify-content: center; border-radius: 50%; box-sizing: border-box; background: var(--nest-paper); border: 1.5px solid var(--nest-b); color: var(--ink); font: 600 8.5px Inter, system-ui, sans-serif; overflow: hidden; white-space: nowrap; animation: appear .3s ease-out both; }
+.area.down, .area-part.down, .node.down { filter: brightness(.88); }
+/* connections (29.11., connections.js): the ring of small signs round a bubble – where to swipe to reach her that way */
+#sharing-html .way { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#sharing-html .way svg { width: 10px; height: 10px; fill: var(--fg); opacity: .72; display: block; }
+/* she named where she receives in this group (29.11., group-points.js): a tap goes straight there – a dotted inner ring */
+.sw.receives { box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--mint-b); }
+/* my contacts (29.11., share-contacts.js): her picture fills her bubble · an icon instead of a name · the card with the people icon */
+.sw.pic { background-size: cover; background-position: center; color: transparent; }
+.sw.icon { display: flex; align-items: center; justify-content: center; } .sw.icon svg { width: 52%; height: 52%; fill: var(--nest-b); }
+.sw-name svg.icon { width: 16px; height: 16px; fill: var(--nest-b); display: block; }
+#sharing-html .card.contacts { display: flex; align-items: center; justify-content: center; background: var(--mint); border-color: var(--mint-b); }
+.card.contacts svg { width: 38%; height: 38%; fill: var(--fg); opacity: .7; }
+#sharing-html .card.contacts.faint { background: var(--card); border-style: dashed; } #sharing-html .card.contacts.faint svg { opacity: .35; }
+#sharing-html .card.contacts em { position: absolute; right: 9px; bottom: 6px; font-size: 14px; opacity: .7; } .sw.pic .sees { background: var(--paper); border-radius: 6px; padding: 0 3px; opacity: .9; }
+/* what she may see of my wavelets (28.11., share-views.js): a small number inside her bubble, under her name (29.11.: the ring of connections lies outside) */
+.sw .sees { position: absolute; left: 50%; transform: translateX(-50%); bottom: 1.5px; font: 600 8.5px/10px Inter, system-ui, sans-serif; font-style: normal; color: var(--ink); opacity: .75; pointer-events: none; }
+/* three or four senses (28.11.): a graph by nearness – nodes as large as they hold takes, a line to the nearest */
+#similar > .graph-lines { position: absolute; pointer-events: none; overflow: visible; } .graph-lines line { stroke: var(--nest-b); stroke-linecap: round; }
+/* the graph in space (28.11.): three kinds of line, the axes, the switches */
+.graph-lines line.terms { stroke: var(--nest-b); } .graph-lines line.model { stroke: var(--mint-b); stroke-dasharray: 4 3; } .graph-lines line.links { stroke: var(--video); } .graph-lines line.heard { stroke: var(--b-next); stroke-dasharray: 1 4; } /* words heard (audio strand on, 10.12.) */
+.graph-lines line.axis3 { stroke: var(--ink); opacity: .22; stroke-width: 1; stroke-dasharray: 2 4; }
+#similar > .axis3-name { position: absolute; width: 18px; height: 18px; font: 600 11px/18px Inter, system-ui, sans-serif; text-align: center; color: var(--ink); opacity: .6; pointer-events: none; }
+#similar > .node { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; box-sizing: border-box; background: var(--nest-paper); border: 2px solid var(--nest-b); color: var(--ink); overflow: hidden; animation: appear .3s ease-out both; }
+.node b { font: 600 10px/1.1 Inter, system-ui, sans-serif; max-width: 88%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .node i { font: 600 10px/1.2 Inter, system-ui, sans-serif; font-style: normal; opacity: .75; }
+.card .sign { position: absolute; top: 3px; left: 5px; font: 700 13px Inter, system-ui, sans-serif; font-style: normal; color: var(--ink); background: var(--paper); border-radius: 8px; padding: 0 5px; z-index: 1; } /* a chain in the lagoon: ? search · # choice · — series · _ template (21.11.) */
+.chip.pick { background: var(--paper); border-color: var(--sc-stroke); color: var(--sc-ink); } .chip.pick.on { background: var(--sc); border-width: 2px; }
+
+/* the sharing menu */
+#sharing { inset: 0; z-index: 6; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); animation: sheet-up .22s ease-out; } /* above everything of Similar (29.11., user: its row of signs lay on the person and the + of this view; .quick has z-index 2, #over 4, .ahead and #carry 5) */
+#hint { z-index: 7; }
+#sharing-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#sharing-svg [data-role], #sharing-svg .hit { pointer-events: all; cursor: pointer; }
+#sharing-html { position: absolute; inset: 0; pointer-events: none; }
+#sharing-html > * { position: absolute; pointer-events: all; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#sharing-html > .quick { display: grid; justify-content: normal; pointer-events: none; cursor: default; } /* the row of the senses as in Similar: letters at the left end, the map in the middle, the date at the right end (18.12., user: „zusätzlich die Icons der Leisten doppelt in der mitte“ – the menu's flex centred all three) */
+.acc { border-radius: 50%; background: var(--card); border: 1.5px solid var(--mut); font: 600 12px Inter, system-ui, sans-serif; }
+.acc.square { border-radius: 6px; background: var(--sc); border-color: var(--sc-stroke); }
+.acc.current { box-shadow: 0 0 0 2px var(--fg); } .acc sup { position: absolute; top: -7px; right: -9px; min-width: 15px; height: 15px; border-radius: 8px; background: var(--hold); color: var(--ink); font: 600 10px/15px Inter, system-ui, sans-serif; text-align: center; padding: 0 3px; } /* moon: persons who gave a view (27.11.) */ .acc.waiting { border-style: dashed; }
+.plus { border-radius: 50%; border: 1.5px dashed var(--mut); font: 400 22px Inter, system-ui, sans-serif; color: var(--mut); }
+.plus.ready { border: 2.5px solid var(--rc-stroke); color: var(--b-now); animation: breathe 1.4s ease-in-out infinite; }
+.plus { display: flex; align-items: center; justify-content: center; } .plus.clip-hint { border: 2px solid var(--nest-b); background: var(--nest); color: var(--ink); } .plus .clip-sign { width: 62%; height: 62%; fill: currentColor; animation: veil-in .18s ease-out; } /* nothing on the clipboard (10.12.): the + shakes and shows the clipboard's sign for 1.4 s */
+.card.device { background: var(--rc); border-color: var(--rc-stroke); border-radius: 22px; }
+.bubble-acc { border-radius: 50%; font: 600 12px Inter, system-ui, sans-serif; color: var(--ink); text-align: center; line-height: 1.1; padding: 2px; overflow: hidden; }
+.bubble-acc.front { background: var(--paper); border: 2.5px solid var(--rc-stroke); z-index: 2; }
+.bubble-acc.back { background: var(--c-next); border: 2px solid var(--b-later); }
+.bubble-acc.self { background: var(--rc); border: 2.5px solid var(--rc-stroke); display: flex; align-items: center; justify-content: center; z-index: 2; }
+.bubble-acc.self.chosen { box-shadow: 0 0 0 3px var(--sc-ink); }
+.bubble-acc.self.rise { animation: rise .32s ease-in forwards; } /* ↑ away from hello: the circle lifts, the paper opens from it (05.12.) */
+@keyframes rise { 0% { transform: translateY(0) scale(1); } 60% { transform: translateY(-18px) scale(1.06); } 100% { transform: translateY(-40px) scale(.9); opacity: .2; } }
+#sharing-html .card { flex-direction: column; border-radius: 18px; background: var(--card); border: 2px solid var(--line); font: 500 12px Inter, system-ui, sans-serif; animation: none; }
+#sharing-html .card span { padding: 0 6px; text-align: center; word-break: break-word; }
+#sharing-html .card.shown { background: var(--sc); border-color: var(--sc-stroke); }
+#sharing-html .card.mine { border: 3px solid var(--rc-stroke); }
+#sharing-html .card.waiting, #sharing-html .card.error, #sharing-html .card.closed { border-style: dashed; opacity: .6; }
+#sharing-html .card.ambered { box-shadow: inset 0 0 0 3px var(--video); }
+#sharing-html .card.locked { outline: 3px dashed var(--video); outline-offset: -4px; } /* ambered, and no key for this device (yet): hello again brings its line (28.11.) */
+.way-bubble { border-radius: 50%; font: 600 12px Inter, system-ui, sans-serif; background: var(--paper); border: 2px dashed var(--sw-stroke); color: var(--sw-ink); }
+.way-bubble.offer { border-style: solid; animation: breathe 1.4s ease-in-out infinite; }
+.way-bubble.sent { border-style: dashed; } .way-bubble.hello.accepted, .way-bubble.hello.loading { border: 4px solid var(--sw-stroke); }
+.way-bubble.join.accepted { animation: breathe 1.4s ease-in-out infinite; border-style: solid; } .way-bubble.join.loading { border-style: dashed; }
+#sharing-html .card.tide { border: 2px dashed var(--sc-stroke); } /* a further sharing point whose way in is open (22.12.): its card waits, hello and join stand at its right edge */
+.way { fill: none; stroke: var(--sw-stroke); stroke-width: 3; }
+.way.offer { stroke-dasharray: 2 7; stroke-linecap: round; opacity: .5; } .way.sending { stroke-dasharray: 2 6; stroke-linecap: round; animation: run 1s linear infinite; }
+.way.join-way.loading { stroke-dasharray: 8 6; animation: run 2.4s linear infinite reverse; } .dot-run { fill: var(--sw-stroke); }
+.pile { flex-direction: column; border-radius: 16px; background: var(--sw); border: 2.5px solid var(--sw-stroke); font: 600 12px Inter, system-ui, sans-serif; color: var(--sw-ink); }
+.pile em, #sharing-html .card em { font: 600 20px Inter, system-ui, sans-serif; font-style: normal; } .pile.faint { opacity: .4; background: var(--card); }
+.card-arc { fill: none; stroke-width: 4; stroke-linecap: round; } .card-arc.on { stroke: var(--rc-stroke); } .card-arc.off { stroke: var(--mut); stroke-width: 2; opacity: .4; }
+.flow { fill: none; stroke: var(--rc-stroke); stroke-width: 3; } .flow.new { stroke-dasharray: 7 6; } .flow.all { stroke-width: 6; opacity: .7; }
+.carry { stroke: var(--rc-stroke); stroke-width: 3; stroke-dasharray: 6 5; fill: none; } .carry.all { stroke-width: 6; stroke-dasharray: none; opacity: .7; }
+.native { border-radius: 14px; background: var(--card); border: 1.5px solid var(--line); font-size: 20px; color: var(--fg); }
+.native.wide { gap: 8px; border-radius: 23px; font: 600 15px Inter, system-ui, sans-serif; } .native.wide .save-sign { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; } /* the web's download (18.12.): a pill centred at the bottom */
+/* a group's swarm (26.11., swarm-view.js): within = solid, round the Startpoint (gold); me coral; waiting dashed on the strip; a net apart in one dashed yellow bubble */
+.sw { border-radius: 50%; background: var(--sw); border: 2px solid var(--sw-stroke); font: 600 11px Inter, system-ui, sans-serif; color: var(--sw-ink); overflow: visible; text-overflow: clip; white-space: nowrap; }
+.sw.start { background: var(--nest-paper); border: 3px solid var(--nest-b); color: var(--ink); }
+.sw.gives { border-color: var(--nest-b); } /* everyone within takes in: the Startpoint's gold edge on each */
+.sw.me { background: var(--rc); border-color: var(--rc-stroke); color: var(--ink); }
+.sw.waits { background: var(--card); border-style: dashed; color: var(--fg); } .sw.waits.me { border-color: var(--rc-stroke); }
+.sw.more { background: var(--nest-paper); border: 1.5px solid var(--nest-b); color: var(--ink); } .sw.more.waits { border-style: dashed; }
+.sw.fresh { animation: appear .32s cubic-bezier(.2,.8,.3,1.2) both; } .sw.sending { border-style: solid; border-color: var(--hold); }
+.sw-name { font: 600 12px Inter, system-ui, sans-serif; color: var(--mut); transform: translateY(-100%); white-space: nowrap; }
+.sw-line { fill: none; stroke: var(--nest-b); stroke-width: 2; stroke-linecap: round; }
+.sw-time { fill: none; stroke: var(--nest-b); stroke-width: 3; stroke-linecap: round; opacity: .55; }
+.sw-net { fill: var(--nest); stroke: var(--nest-b); stroke-width: 1.5; stroke-dasharray: 5 5; }
+/* cove (05.12., cove-view.js): one line where similar lies – the overview, cards as wide as their room given, streams, ways */
+#cove { position: absolute; inset: 0; pointer-events: none; }
+.wave-map { position: fixed; pointer-events: none; z-index: 29; overflow: hidden; } /* the rings of nearness over a map (06.12., map-wave.js) */
+.wave-ring { fill: none; stroke: var(--sc-stroke); stroke-width: 2px; vector-effect: non-scaling-stroke; opacity: 0; animation-timing-function: cubic-bezier(.2,.6,.3,1); animation-fill-mode: both; }
+.wave-ring.out { animation-name: wave-out; } .wave-ring.in { animation-name: wave-in; }
+@keyframes wave-out { 0% { transform: scale(0); opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes wave-in { 0% { transform: scale(1); opacity: 0; } 100% { transform: scale(0); opacity: .9; } }
+.wave-lit { fill: var(--sc-stroke); fill-opacity: 0; stroke: none; animation: wave-lit 900ms ease-out both; }
+@keyframes wave-lit { 0% { fill-opacity: 0; } 25% { fill-opacity: .55; } 100% { fill-opacity: .12; } }
+#similar.coved { visibility: hidden; } #similar.coved > .quick, #similar.coved > .rail { visibility: visible; } /* cove: the row and the open rails stay where they are (06.12.) */
+#cove .cv-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#cove .cv-html > * { position: absolute; }
+#cove [data-role] { pointer-events: auto; touch-action: none; }
+.cv-over-given { fill: var(--card); stroke: none; }
+.cv-over-used { fill: var(--sc); }
+.cv-window { fill: none; stroke: var(--sc-stroke); stroke-width: 2; }
+.cv-words { font: 500 11px Inter, system-ui, sans-serif; color: var(--mut); white-space: nowrap; }
+.cv-card { box-sizing: border-box; border: 2px solid var(--sc-stroke); border-radius: 9px; background: var(--card); overflow: hidden; }
+.cv-card.me { border-color: var(--rc-stroke); }
+.cv-card.rests { opacity: .45; }
+.cv-fill { position: absolute; left: 2px; right: 2px; top: 2px; border-radius: 6px; background: var(--sc); }
+.cv-name { position: absolute; left: 5px; right: 4px; top: 3px; font: 600 10.5px Inter, system-ui, sans-serif; color: var(--fg); white-space: nowrap; overflow: hidden; }
+.cv-sliver { fill: var(--card); stroke: var(--sc-stroke); stroke-width: .5; }
+.cv-sliver-used { fill: var(--sc); }
+.cv-way { fill: none; stroke: var(--rc-stroke); stroke-linecap: round; opacity: .8; }
+.cv-way-end { fill: var(--rc-stroke); }
+.cv-end { fill: none; stroke-linecap: round; }
+.cv-end.out { stroke: var(--rc-stroke); }
+.cv-end.in { stroke: var(--mint-b); stroke-dasharray: 1 0; }
+.cv-end-name { font: 600 10px Inter, system-ui, sans-serif; padding: 2px 7px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--rc-stroke); white-space: nowrap; }
+.cv-end-name.in { border-color: var(--mint-b); }
+.cv-pieces { position: absolute; left: 0; top: 0; pointer-events: none; } .cv-pieces [data-num] { pointer-events: auto; } /* hovered: its title (12.12.) */
+.cv-fill-step { fill: var(--sc); } .cv-more { fill: var(--fg); fill-opacity: .7; }
+.cv-avg { stroke: var(--sc-stroke); stroke-width: 3; stroke-linecap: round; }
+.cv-num.avg { fill: color-mix(in srgb, var(--sc-stroke) 35%, var(--fg)); } /* the average: dark blue, readable on the fill (06.12.) */
+.cv-avg-side { stroke: var(--sc-stroke); stroke-width: .5; opacity: .7; }
+.cv-num.in-fill { stroke: var(--sc); }
+.cv-dot-account { fill: var(--fg); }
+.cv-band { fill: var(--rc-stroke); opacity: .55; stroke: none; }
+.cv-band.in { fill: var(--mint-b); } .cv-band.copy { fill: var(--mut); opacity: .45; }
+.cv-band.copy.went { opacity: .22; } /* a copy that moved on: at one end only – paler (12.12.) */
+.cv-arc { fill: var(--card); stroke: var(--sc-stroke); stroke-width: 2; } .cv-arc.rests { opacity: .45; } .cv-arc-fill { fill: var(--sc); pointer-events: none; } /* the chord circle: a card bent, its top outwards (12.12.) */
+.cv-end-name.below { transform: translateX(-50%); }
+.cv-scrub { position: absolute; z-index: 5; max-width: 180px; padding: 4px 8px; border-radius: 8px; background: var(--fg); color: var(--card); font: 600 12px Inter, system-ui, sans-serif; pointer-events: none; white-space: normal; } /* the number under the finger (07.12.) */ /* what of the in lies there: unknown without atlas's days (07.12.) */
+/* the regions and colours (07.12., user: „es gibt die drei Farben in, out, bereits drin · nominal Strich, wie viel einzelne Dateien · wie viel Bewegung als Kreise“) */
+.cv-files.in { fill: var(--mint-b); } .cv-files.there { fill: var(--sc-stroke); } /* a column's part: what came · what lay there (12.12.) */
+.cv-files.in.here, .cv-files.over.here { fill: color-mix(in srgb, var(--mint-b) 45%, var(--card)); fill-opacity: 1; } /* came as a copy from another sharing point: pale mint (12.12.) */
+.cv-files.over { fill: var(--mint-b); stroke: var(--sc-stroke); stroke-width: 1px; } /* lay there and came again: mint in a blue rim (12.12.) */
+.cv-files.copied, .cv-wing.copied, .cv-files.over.copied { stroke: var(--mut); stroke-width: 1px; } /* copied away to another sharing point: a grey rim (12.12.) */
+.cv-wing.out { fill: var(--rc-stroke); } .cv-wing.in { fill: var(--mint-b); fill-opacity: .55; } .cv-wing.in.here { fill: color-mix(in srgb, var(--mint-b) 45%, var(--card)); fill-opacity: .6; } /* a band: as long as its wavelets, as wide as its bytes moved (12.12.) */
+.cv-wing.in.over { fill-opacity: .6; } .cv-wing.rest { fill: var(--mut); fill-opacity: .5; } /* onto what lay there: over the out, both show · wavelets uncounted: grey */
+.cv-files.went, .cv-wing.went { fill-opacity: .4; stroke-opacity: .5; } /* gone in the span: paler (12.12.) */
+.cv-dot { fill: var(--fg); } /* a point = once over all its band stands on (12.12.) */
+.cv-notch { fill: var(--mut); } .cv-notch.step { fill: var(--fg); fill-opacity: .55; } .cv-notch.in { fill: var(--mint-b); } .cv-notch.out { fill: var(--rc-stroke); } .cv-notch.there { fill: var(--sc-stroke); } /* a notch = ten times smaller than drawn (11.12.) */
+.cv-base { stroke: none; } .cv-base.out { fill: var(--rc-stroke); } .cv-base.in { fill: var(--mint-b); } /* under a card: what moved in all; in over out = came onto what lay there (12.12.) */
+.cv-base.in.here { fill: color-mix(in srgb, var(--mint-b) 45%, var(--card)); } /* over a card: what came as a copy and is still here – there the flow diagram of what lies at both ends begins (12.12.) */
+.cv-hit { fill: transparent; }
+.cv-num { font: 600 10px Inter, system-ui, sans-serif; fill: var(--fg); paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+.cv-num.on-out { fill: var(--rc-stroke); stroke: var(--card); stroke-width: 3px; }
+.cv-num.on-in { fill: var(--mint-b); stroke: var(--card); stroke-width: 3px; }
+.cv-range { fill: var(--rc); fill-opacity: .35; stroke: var(--rc-stroke); stroke-width: 1.5; }
+#cove .cv-top { pointer-events: none; }
+#cove text[data-role] { cursor: pointer; }
+.cv-pending { font: 600 11px Inter, system-ui, sans-serif; padding: 3px 9px; border-radius: 999px; background: var(--hold); color: #fff; white-space: nowrap; }
+.menu-note { left: 0; right: 0; bottom: 92px; color: var(--mut); font-size: 13px; text-align: center; }
+
+/* onboarding: the next thing pulses, a pale point shows the gesture */
+.hint-ring { fill: none; stroke: var(--rc-stroke); stroke-width: 1.5; opacity: .35; animation: hint-breathe 4s ease-in-out infinite; } /* 13.12. (user: „Der blinkende onboarding Punkt geht mir auf Keks dezenter“): a thin ring breathing slowly, the point shows its gesture three times, then the ring alone */
+.hint { fill: var(--rc-stroke); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.hint.tap { animation: hint-tap 3.2s ease-out 3; }
+.hint.swipe-left, .hint.swipe-up, .hint.drag-down, .hint.spread { animation: hint-move 3.6s ease-in-out 3; }
+@keyframes hint-breathe { 50% { opacity: .15; } }
+@keyframes hint-tap { 0% { opacity: 0; transform: scale(1.3); } 30% { opacity: .3; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes hint-move { 0% { opacity: 0; transform: none; } 20% { opacity: .3; transform: none; } 80% { opacity: .3; transform: translate(var(--dx), var(--dy)); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes appear { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(20%); opacity: 0; } to { transform: none; opacity: 1; } }
+.shake { animation: shake .35s ease-in-out; } @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+.chip.offer.wait { width: 56px; animation: breathe 1.6s ease-in-out infinite; }
+.chip.in.offer.wait.here { animation: none; border-style: solid; } /* tapped (30.11.): the green chip itself holds the caret (.in-caret) – here the letters go · waiting in the window (18.12., Name d: d is free): it breathes, as in the row */
+.chip .in-caret { display: inline-block; flex: none; width: 2px; height: 1.15em; margin: 0 1px; border-radius: 1px; background: var(--mint-ink); animation: breathe 1.1s ease-in-out infinite; } #row .chip.offer.wait.here { animation: none; border: 1.5px solid var(--mint-b); } /* the caret in the green field itself, in the row and in the window (18.12., user: „der Marker ist hinter der schachtelung statt in dem grünen Feld“) */
+
+/* the sharing menu, completed 17.11.: choices after a login, what waits for me, the first circle, the share row */
+.breathe { animation: breathe 1.4s ease-in-out infinite !important; }
+.flash { box-shadow: 0 0 0 4px var(--hold) !important; }
+#sharing-html .card.choice { background: var(--card); border: 2px solid var(--sc-stroke); }
+#sharing-html .card.choice.found { background: var(--sc); border-width: 3px; }
+#sharing-html .card.choice small { color: var(--mut); font-size: 10px; }
+#sharing-html .card.faint { opacity: .45; border-style: dashed; }
+#sharing-html .card.waits { background: var(--sc); border: 2.5px dashed var(--sc-stroke); }
+#sharing-html .card.focus { border: 3px solid var(--rc-stroke); }
+/* who (28.11.): the same view opened from ◯ in Similar – what is chosen is filled; in an open group: held by me = a coral ring, something of hers waits = dashed blue */
+#sharing-html .card.chosen { background: var(--sc-stroke); border: 3px solid var(--sc-ink); color: var(--sc-deep); } .sw.chosen { background: var(--sw-stroke); border: 3px solid var(--sw-ink); color: var(--sw-deep); }
+#sharing-html .card.device.chosen { background: var(--rc); border-color: var(--rc-stroke); box-shadow: 0 0 0 3px var(--sc-ink); }
+.sw.always { box-shadow: 0 0 0 3px var(--rc-stroke); } .sw.brings { border: 2.5px dashed var(--sw-ink); }
+#sharing-html .card.waits.given .comes { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--sc-ink); }
+#sharing-html .card.waits.sending { border-style: solid; }
+#sharing-html .row { left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); height: calc(86px * var(--k, 1)); display: flex; justify-content: flex-start; align-items: flex-start; gap: calc(18px * var(--k, 1));
+  padding: calc(12px * var(--k, 1)) calc(22px * var(--k, 1)) 0; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  border-top: 1px solid var(--line); overscroll-behavior-x: contain; }
+#sharing-html .row::-webkit-scrollbar { display: none; }
+#sharing-html .row .app { flex: none; width: calc(54px * var(--k, 1)); display: flex; flex-direction: column; align-items: center; gap: 4px; scroll-snap-align: start; cursor: pointer; }
+#sharing-html .row .app img, #sharing-html .row .app i { width: calc(46px * var(--k, 1)); height: calc(46px * var(--k, 1)); border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: var(--card); border: 1.5px solid var(--line); font-style: normal; font-size: 20px; object-fit: cover; }
+#sharing-html .row .app img { border: 0; background: none; }
+#sharing-html .row .app em { font: 400 10px Inter, system-ui, sans-serif; font-style: normal; color: var(--mut); white-space: nowrap; }
+#sharing-html .row .app:active { transform: scale(.92); }
+#sharing-html .confirm-veil { inset: 0; background: color-mix(in srgb, var(--bg) 70%, transparent); cursor: default; }
+#sharing-html .confirm { border-radius: 50%; background: var(--card); border: 3px solid var(--rc-stroke); box-shadow: 0 8px 30px rgba(0,0,0,.15); animation: appear .25s ease-out both; }
+#sharing-html .confirm b { position: absolute; top: 17%; left: 0; right: 0; text-align: center; font: 600 15px Inter, system-ui, sans-serif; }
+#sharing-html .confirm .bar { position: absolute; background: var(--mut); opacity: .35; border-radius: 4px; cursor: pointer; }
+#sharing-html .confirm .bar::after { content: ''; position: absolute; inset: -14px; }
+#sharing-html .confirm .bar.on { background: var(--rc-stroke); opacity: 1; }
+#sharing-html .confirm .bar.left { left: 9%; top: 34%; width: 7px; height: 32%; } #sharing-html .confirm .bar.on.left, #sharing-html .confirm .bar.on.right { width: 10px; }
+#sharing-html .confirm .bar.right { right: 9%; top: 34%; width: 7px; height: 32%; }
+#sharing-html .confirm .bar.bottom { bottom: 9%; left: 34%; height: 7px; width: 32%; } #sharing-html .confirm .bar.on.bottom { height: 10px; }
+#sharing-html .confirm-ok { width: 34%; height: 34%; border-radius: 50%; background: var(--rc); border: 3px solid var(--rc-stroke); font: 600 24px Inter, system-ui, sans-serif; color: var(--ink); display: flex; align-items: center; justify-content: center;
+  animation: breathe 1.4s ease-in-out infinite; }
+#sharing-html .confirm-ok.none { opacity: .35; animation: none; }
+.single .who { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; align-items: center; gap: 6px; font: 600 13px Inter, system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); pointer-events: none; z-index: 2; }
+.single .who:has(em) { flex-wrap: wrap; } .single .who em { flex-basis: 100%; font: 500 12px/1.3 Inter, system-ui, sans-serif; color: var(--ink); background: var(--c-later); border-radius: 10px; padding: 5px 9px; text-shadow: none; } /* these takes were not recorded on the device that says hello (22.12.) */
+.single .who em.asked { background: var(--c-next); } /* what the moon asked this device for, or that ↑ asks first (25.12.) */
+.single .who small { font-weight: 400; opacity: .8; } .single .who i { margin-left: auto; font-style: normal; letter-spacing: 3px; font-size: 10px; }
+/* the timeline in the spread button (17.11.) */
+.button.wide { fill: var(--rest); } .button.wide-edge { fill: none; stroke: var(--rc-stroke); stroke-width: 3; }
+.tl-band { fill: var(--card); } .tl-pic { opacity: .9; } .tl-side { opacity: .6; } .tl-side.own { opacity: .3; } /* the round ends: the neighbour, else its own still (28.11.) */
+.tl-row.v { fill: var(--c-later); } .tl-row.a { fill: var(--c-next); } .tl-row.x { fill: var(--nest-paper); } .tl-row.off { fill: var(--mut); opacity: .5; } .tl-row.grab { stroke: var(--hold); stroke-width: 2.5; } .tl-part.grab { fill: none; stroke: var(--hold); stroke-width: 2.5; } /* the grabbed strand's row in the open clip (15.12.) */
+.tl-said { fill: var(--c-now); stroke: var(--b-now); stroke-width: 1; }
+.tl-word { font: 600 11px Inter, system-ui, sans-serif; fill: var(--ink); pointer-events: none; } .tick.full { stroke-width: 2; }
+.tl-join { stroke: var(--fg); stroke-width: 2; stroke-dasharray: 2 3; }
+.tl-rest { stroke: var(--card); stroke-width: 1.5; } /* a rest in the sound: a notch in its bar (15.12.) */
+.tl-join.take { stroke: var(--nest-b); stroke-dasharray: none; stroke-width: 2; } /* a line as one clip (15.12., line-clip.js): where two of its takes meet – yellow, as what belongs together */
+/* the clip's lines over the whole screen (15.12., lines-full.js): the frame is the button grown – its ground, its coral edge; the senses as in Similar (sand) */
+.lines-frame { fill: var(--bg); stroke: var(--rc-stroke); stroke-width: 3; }
+.ln-track { fill: var(--line); } .ln-track.ruler { fill: transparent; } .ln-track.grab { stroke: var(--hold); stroke-width: 2.5; }
+.ln-name { font: 600 12px Inter, system-ui, sans-serif; fill: var(--mut); text-anchor: middle; pointer-events: none; } .ln-name.sign { fill: var(--meta-ink); }
+.sense circle:first-child { fill: var(--meta); stroke: var(--meta-b); stroke-width: 2; } .sense.open circle:first-child { fill: var(--meta-open); stroke: var(--meta-ink); }
+.sense text { font: 600 13px Inter, system-ui, sans-serif; fill: var(--meta-ink); text-anchor: middle; pointer-events: none; } .sense.off { opacity: .45; }
+.ln-sense rect { stroke-width: 1.2; } .ln-sense text { font-size: 12px; font-weight: 600; fill: var(--ink); pointer-events: none; } .ln-sense.unknown rect { fill: none; stroke: var(--mut); stroke-dasharray: 3 3; } .ln-sense.t0 rect { fill: var(--rc); stroke: var(--rc-stroke); } .ln-sense.t1 rect { fill: var(--sc); stroke: var(--sc-stroke); } .ln-sense.t2 rect { fill: var(--nest); stroke: var(--nest-b); } .ln-sense.t3 rect { fill: var(--mint); stroke: var(--mint-b); } .ln-sense.t4 rect { fill: var(--rest); stroke: var(--mut); } .ln-track.dune, .ln-track.who, .ln-track.date { fill: none; } /* the senses as rows (17.12.): a tint each dune, each someone – coral, blue, yellow, mint, grey */
+.tl-rate { fill: none; stroke: var(--b-now); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; } .ln-span rect { fill: color-mix(in srgb, var(--meta) 80%, var(--bg)); stroke: var(--meta-ink); stroke-width: 1.5; } .ln-span.empty rect { stroke-dasharray: 4 3; } .ln-span.draft rect { fill: none; stroke-dasharray: 4 3; pointer-events: none; } .ln-span text { font: 600 12px Inter, system-ui, sans-serif; fill: var(--meta-ink); pointer-events: none; } .span-edit { position: fixed; z-index: 20; box-sizing: border-box; border: 2px solid var(--meta-ink); border-radius: 8px; background: var(--meta); color: var(--meta-ink); font: 600 14px Inter, system-ui, sans-serif; padding: 0 8px; outline: none; } /* further :x strands: a span marked and filled (16.12.) */
+.tl-loud { fill: var(--bg); opacity: .86; pointer-events: none; } .tl-louder { fill: var(--rc-stroke); opacity: .45; pointer-events: none; } .tl-fit { fill: none; stroke: var(--b-now); stroke-width: 1.5; pointer-events: none; } .tl-fit.in { fill: var(--b-now); stroke: none; } /* what a part carries: tempo as chevrons, loudness as its height, size and spot as a small frame */
+.tl-soft { fill: var(--bg); opacity: .86; pointer-events: none; } .tl-soft-edge { stroke: var(--b-now); stroke-width: 1.5; stroke-linecap: round; pointer-events: none; } /* a soft edge (15.12.): the part rises from the ground and sinks to it */
+.lines-in .playhead, .ln-line, .ln-take { pointer-events: none; } .ln-button .button { stroke-width: 2.5; } .ln-button.filming .button { stroke: var(--rec, #e0533d); stroke-width: 4; animation: breathe 1.1s ease-in-out infinite; } /* the film is being written (16.12.) */ .ln-button .button-pic { opacity: .85; } /* the button stays inside the full screen (15.12.): on the mark, the takes run through it */
+.lines-on .tl-band { fill: var(--card); opacity: .0; } .lines-on .tl-row.v { fill: var(--video); } .lines-on .tl-word { font-size: 12px; }
+.playhead { stroke: var(--b-now); stroke-width: 3; stroke-linecap: round; }
+#carry { width: 68px; height: 68px; border-radius: 16px; background: var(--sc) center / cover; border: 0; box-shadow: 0 0 0 7px rgba(110, 110, 104, .38), 0 6px 18px rgba(0,0,0,.22); pointer-events: none; z-index: 8; } #carry[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; right: -10px; top: -10px; min-width: 22px; height: 22px; border-radius: 11px; background: #6e6e68; color: #fff; font: 700 12px/22px Inter, system-ui, sans-serif; text-align: center; } /* 30.11. (user): no green edge – the grey of what is chosen */
+#similar .card.marked { box-shadow: none; outline: none; filter: none; } #similar .card.marked::before { content: ''; position: absolute; inset: 0; background: rgba(110, 110, 104, .42); z-index: 1; pointer-events: none; } #focus.drop { background: rgba(110, 110, 104, .32); } #window.drop::after { content: ''; position: absolute; inset: 0; background: rgba(110, 110, 104, .38); pointer-events: none; } /* what is chosen, and where it goes: grey behind it (30.11.) */
+/* the strands of the single view (20.11.) */
+#similar > svg.dstrands { left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.dstrands .hit { fill: none; stroke: transparent; stroke-width: 30; pointer-events: stroke; cursor: pointer; }
+.strand.none { stroke: var(--mut); stroke-width: 2; opacity: .3; stroke-dasharray: 3 6; }
+
+/* a hand in the picture as a finger in the air (28.11., channels.js): a ring where it points, filling while it rests, full while down */
+.air { position: fixed; left: calc(-1 * var(--r, 14px)); top: calc(-1 * var(--r, 14px)); width: calc(2 * var(--r, 14px)); height: calc(2 * var(--r, 14px)); border-radius: 50%; pointer-events: none; z-index: 50;
+  border: 2px solid var(--sc-stroke); background: color-mix(in srgb, var(--sc-stroke) calc(var(--rest, 0) * 70%), transparent); transition: transform 90ms linear; }
+.air.held { border-color: var(--rc-stroke); background: color-mix(in srgb, var(--rc-stroke) 70%, transparent); }
+.air.gone { display: none; }
+#similar .near { outline: 2px solid var(--sc-stroke); outline-offset: 2px; } /* the bubble size the hand shows (28.11.): outlined … */
+#similar .ahead { z-index: 5; transform: scale(1.08); transition: transform .15s ease-out; } /* … and pushed forward */
+
+/* words flowing into the takes of a line, or out of them (fly.js, 30.11.) */
+#fly { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.fly-chip { position: absolute; pointer-events: none; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.fly-ring { position: absolute; border-radius: 50%; border: 3px solid var(--b-next); pointer-events: none; opacity: 0; }
+/* the button spread upright (who-peek.js, 30.11.): a capsule along the fingers, then wer grows out of the button */
+.who-peek { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 0; border: 0; background: color-mix(in srgb, var(--rc) 55%, transparent); pointer-events: none; overflow: hidden; transition: left .08s linear, top .08s linear, width .08s linear, height .08s linear, background-color .2s; } /* 13.12.: no edge, a soft coral that widens up and down at once */
+.who-peek.ready { background: color-mix(in srgb, var(--rc) 85%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rc-stroke) 22%, transparent); }
+#sharing.from-button { animation: who-open .36s cubic-bezier(.25,.7,.35,1); }
+@keyframes who-open { from { clip-path: circle(var(--or, 0px) at var(--ox, 50%) var(--oy, 50%)); opacity: .9; } to { clip-path: circle(var(--rr, 150vmax) at var(--ox, 50%) var(--oy, 50%)); opacity: 1; } }
+/* a direct connection (direct.js, 30.11.): one bubble per device at the left edge – the swarm's bubble (.sw below): her name in it, her picture live, her last words beside it */
+#direct { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 8px); height: 0; z-index: 28; pointer-events: none; }
+.dp { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: left .25s, top .25s, width .25s; pointer-events: none; }
+.dp.big { z-index: 1; } #direct.under { display: none; }
+.dp-face { position: relative; width: var(--s); height: var(--s); box-sizing: border-box; overflow: hidden; pointer-events: all; font-size: 12px; }
+.dp.big .dp-face { border-radius: 22px; }
+.dp-face video { width: 100%; height: 100%; object-fit: cover; display: none; border-radius: inherit; } .dp.shows .dp-face video { display: block; }
+.dp-face b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; }
+.dp-name { display: none; font: 600 12px Inter, system-ui, sans-serif; color: var(--mut); white-space: nowrap; } .dp.shows .dp-name { display: block; } /* her picture covers her name: it stands below, as a swarm's name does */
+.dp-words { position: absolute; left: calc(var(--s) + 6px); top: 6px; display: flex; flex-wrap: nowrap; gap: 3px; max-width: 120px; overflow: hidden; pointer-events: all; }
+.dp-words .chip { flex: none; height: 22px; font-size: 12px; padding: 0 7px; }
+.dp-signed { display: none; } /* 01.12.: signs her phone recognised – in her big picture along its lower edge, as chips lie under a take */
+.dp.big .dp-signed { display: flex; position: absolute; left: 8px; right: 8px; bottom: 34px; gap: 4px; flex-wrap: nowrap; overflow: hidden; justify-content: flex-start; pointer-events: all; }
+.dp-signed .chip.model { flex: none; height: 26px; font-size: 13px; padding: 0 9px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); } /* from the model, not written: a thin pale edge (10.12., before dashed) */
+.dp-signed .chip.s2 { opacity: .85; } .dp-signed .chip.s3 { opacity: .65; } /* the further the takes it came from, the fainter */
+.dp.big .dp-name { position: absolute; bottom: 8px; background: color-mix(in srgb, var(--paper, #fff) 85%, transparent); border-radius: 6px; padding: 0 4px; color: var(--ink, #222); } .dp.big .dp-words { left: 8px; top: 8px; max-width: calc(100% - 16px); }
+
+/* the emergency sheet, large, grown out of my card (01.12., sheet-open.js): above the menu down to its share row */
+#sheet-open { position: fixed; left: 0; right: 0; top: 0; z-index: 40; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; background: color-mix(in srgb, var(--bg) 96%, transparent); padding: calc(env(safe-area-inset-top, 0px) + 12px) 0 12px; }
+#sheet-open .pages { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#sheet-open canvas { display: block; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 6px 18px rgba(0,0,0,.08); }
+#sheet-open .sheet-row { position: sticky; bottom: 0; display: flex; justify-content: center; padding: 12px 0 calc(env(safe-area-inset-bottom, 0px) + 12px); }
+#sheet-open .sheet-row .app i { display: flex; width: 52px; height: 52px; border-radius: 50%; align-items: center; justify-content: center; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-style: normal; font-size: 22px; }
+
+/* the heaps of Embedding Atlas on the plane (02.12., similar-alike.js): one circle per cell, merged by the group's opacity; the name as a chip on top */
+.heap { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; } .heap g { opacity: .7; }
+.chip.heap-name { position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; background: var(--paper); border: 1.5px solid var(--sc-stroke); color: var(--ink); font: 600 11px Inter, system-ui, sans-serif; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+/* marked in the lagoon: how many of them lie at a letter or a day (04.12., similar-lagoon.js lasso) */
+.rail-list span u.mk { position: absolute; right: 1px; top: 50%; transform: translateY(-50%); z-index: 2; text-decoration: none; background: var(--mark); color: #fff; font: 600 9px Inter, system-ui, sans-serif; line-height: 13px; min-width: 13px; text-align: center; border-radius: 7px; padding: 0 3px; pointer-events: none; }
+.letters .rail-list span { position: relative; }
+canvas.lagoon-dots { position: absolute; pointer-events: none; }
+/* the start check (09.12., open-ask.js): a warm veil over the window until every ask that is on is passed – the live picture
+   warm and blurred beneath; passed = it melts in 0.3 s. Below the thoughts field (9999), above everything else. */
+.open-veil { position: fixed; inset: 0; z-index: 9990; background: color-mix(in srgb, var(--nest) 62%, transparent);
+  backdrop-filter: blur(18px) sepia(.5); -webkit-backdrop-filter: blur(18px) sepia(.5); animation: veil-in .22s ease-out; }
+.open-veil.melt { animation: veil-melt .3s ease-in forwards; }
+@keyframes veil-in { from { opacity: 0; } }
+@keyframes veil-melt { to { opacity: 0; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); } }
+.open-chips { position: fixed; z-index: 9980; transform: translate(-50%, calc(-100% - 14px)); display: flex; gap: 4px; animation: veil-in .18s ease-out; }
+.open-chips .chip { background: var(--card); border: 1px solid var(--line); }
+.open-chips .chip.on { background: var(--nest); border-color: var(--nest-b); font-weight: 600; }
+.open-veil[data-say]::after { content: attr(data-say); position: absolute; left: 0; right: 0; bottom: 22%; text-align: center; color: var(--ink); font-size: 15px; }
+/* my thoughts (09.12., thoughts-ask.js) in the look of a nesting (10.12., user: „UI von Wissen wie bei Schachtelung“): the field a pastel-yellow
+   bubble with the bracket's edge, the question a chip at its top, the letters typed into a chip inside it */
+.thoughts-ask { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.thoughts-ask .k-nest { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(86vw, 340px); box-sizing: border-box; padding: 10px 10px 12px; border-radius: 28px; background: var(--nest); border: 1.5px solid var(--nest-b); animation: veil-in .18s ease-out; }
+.thoughts-ask .k-say { height: auto; min-height: 26px; padding: 3px 12px; border-radius: 13px; background: var(--paper); color: var(--ink); border: 1.5px solid var(--nest-b); font: 600 14px Inter, system-ui, sans-serif; text-align: center; white-space: normal; }
+.thoughts-ask .k-in { width: 100%; box-sizing: border-box; height: 40px; padding: 0 16px; border-radius: 20px; border: 1.5px solid color-mix(in srgb, var(--nest-b) 70%, var(--nest)); background: color-mix(in srgb, var(--nest) 72%, var(--nest-in)); color: var(--ink); font: 600 16px Inter, system-ui, sans-serif; text-align: center; outline: none; }
+.thoughts-ask .k-in:focus { border-color: var(--nest-b); }
+.rail-step { position: absolute; z-index: 4; height: 20px; padding: 0 8px; border-radius: 10px; display: flex; align-items: center; background: var(--meta-on); border: 1.5px solid var(--meta-b); color: var(--meta-ink); font: 600 11px Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; animation: veil-in .18s ease-out; transform: translateY(-50%); } .rail-step.date { transform: translate(-100%, -50%); } /* the step the lagoon is bundled by, beside the rail's sign, towards the middle (10.12.) */
+.tide-fly { position: fixed; z-index: 7; pointer-events: none; border-radius: 10px; background: var(--rc) center / cover no-repeat; border: 2px solid var(--rc-stroke); box-shadow: 0 2px 8px rgba(0,0,0,.18); display: flex; align-items: center; justify-content: center; font: 600 15px Inter, system-ui, sans-serif; color: var(--ink); } /* her card on its way between the moon's piles (10.12., tide-motion.js) */
+.tide-light { position: fixed; z-index: 7; pointer-events: none; border-radius: 16px; background: color-mix(in srgb, var(--mint) 70%, transparent); border: 2.5px solid var(--mint-b); opacity: 0; } /* the pile she came to lights up */
+/* bloom (17.12., bloom.js): what every touch leaves where it lands – grey and thin, colour only for far (the take's coral) and refused (coral), never alone: far = two chevrons and a solid line, refused = two large rings */
+#bloom { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9000; pointer-events: none; overflow: visible; }
+#bloom * { pointer-events: none; fill: none; vector-effect: non-scaling-stroke; }
+#bloom .bloom-ring { stroke: var(--mut); stroke-width: 1.5; }
+#bloom .bloom-hold { stroke: var(--mut); stroke-width: 1.5; stroke-linecap: round; opacity: .45; } #bloom .bloom-hold.held { stroke: var(--fg); opacity: .35; stroke-width: 2; }
+#bloom .bloom-line { stroke: var(--mut); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 2 5; opacity: .35; } #bloom .bloom-line.far { stroke: var(--b-now); stroke-dasharray: none; opacity: .45; }
+#bloom .bloom-way { stroke: var(--mut); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .55; } #bloom .bloom-way.far { stroke: var(--b-now); opacity: .7; }
+#bloom .bloom-pinch { stroke: var(--mut); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .4; } #bloom .bloom-pinch.start { stroke-dasharray: 1 5; opacity: .3; } #bloom .bloom-pinch.step { stroke-dasharray: none; opacity: .5; }
+#bloom .bloom-dot { fill: var(--mut); opacity: .35; }
+#bloom .bloom-twin { stroke: var(--mut); stroke-width: 1; } #bloom .bloom-twin.refused { stroke: var(--rc-stroke); stroke-width: 2; }
+#bloom .bloom-button { stroke-width: 2; vector-effect: non-scaling-stroke; } /* what a swipe from the button will do (17.12., bloom.js BUTTON_BLOOM) */
+#bloom .bloom-button.into { stroke: var(--rc-stroke); opacity: .85; } /* something lands there: coral, solid */
+#bloom .bloom-button.out { stroke: var(--mut); stroke-dasharray: 5 5; fill: var(--bg); fill-opacity: .42; } /* it goes: veiled, dashed */
+#bloom .bloom-button.share { stroke: var(--sc-stroke); stroke-width: 2.5; opacity: .9; } /* it goes to others: blue */
+/* bloom-work.js (17.12., user: „so lange wie geladen wird, diese Linie vollständig werden“ · „visuell dezent“): what a touch set
+   going, along the element where it goes on – thin, filling as far as it came, whole for a moment when done, then gone */
+.work { fill: none; stroke-width: 1.6px; stroke-linecap: round; pointer-events: none; vector-effect: non-scaling-stroke; opacity: .85; }
+.work.own { stroke: var(--rc-stroke); } .work.share { stroke: var(--sc-stroke); } .work.rest { stroke: var(--mut); opacity: .6; }
+.work.unknown { stroke-dasharray: 4 8; animation: workrun 1.2s linear infinite; } .work.dots.unknown { stroke-dasharray: 0 4; } /* how much is unknown: waiting = dashed, running */
+.work.done { animation: workdone .6s ease-out forwards; } .work.failed { stroke: var(--mut); stroke-dasharray: 2 6; opacity: .55; animation: none; } /* done: whole, then gone · failed: grey, still */
+@keyframes workrun { to { stroke-dashoffset: -12; } } @keyframes workdone { 0%, 45% { opacity: .85; } 100% { opacity: 0; } }
+.work-box { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); pointer-events: none; overflow: visible; } /* a line just outside a card or a pile becomes whole – apart from its own border, whatever colour that has */
+#sharing-html .card .work-box { inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); } /* a card holds its content in (overflow hidden): the line runs just inside its border */
+.pile .unchecked { position: absolute; right: 7px; top: 5px; font-style: normal; font-size: 11px; color: var(--mut); } /* hellos that came without a valid waveletmark (17.12.) */
+.pile .aside { position: absolute; left: 7px; bottom: 7px; box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 3px; border: 1.5px dashed var(--mut); border-radius: 9px; font: 600 11px/15px Inter, system-ui, sans-serif; font-style: normal; text-align: center; color: var(--mut); } /* hellos set aside (22.12.): dashed, as their cards are */
+@media (prefers-reduced-motion: reduce) { .work.unknown { animation: none; } .work.done { animation: none; opacity: 0; } }
+body.rail-shuts .rail { opacity: .45; transition: opacity .12s; } /* squeezed below half on a rail (18.12.): lifted now = it shuts */
+
+/* the question at the web app's start (19.12., start-ask.js): every person a circle with her name, a dashed + beside them */
+#start-ask { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+#start-ask .start-row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; max-width: 90vw; }
+#start-ask .start-c { width: 120px; height: 120px; border-radius: 50%; border: 2px solid var(--b-next); background: var(--c-later); color: var(--ink); font: 600 17px Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#start-ask .start-c.current { background: var(--c-now); border-color: var(--b-now); }
+#start-ask .start-c span { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#start-ask .start-c small { font-size: 12px; font-weight: 500; color: var(--mut); }
+#start-ask .start-c.current small { color: var(--ink); }
+#start-ask .start-c.add { border: 2px dashed var(--mint-b); background: var(--mint); color: var(--mint-ink); }
+#start-ask .start-c.add .sa-plus { font-size: 40px; font-weight: 300; line-height: 1; }
+#start-ask .start-c.shake { animation: shake .4s; }
+#start-ask .start-line { max-width: min(420px, 82vw); margin: 0; text-align: center; font: 500 17px/1.45 Inter, system-ui, sans-serif; color: var(--ink); } /* a private tab: one line (28.12.) */
+
+/* the log over the menu (19.12., sharing-engine.js showLog): the note tapped; selectable text, tapped beside = gone */
+#log-view { position: fixed; inset: 0; z-index: 30; touch-action: auto; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+#log-view textarea { width: min(92vw, 720px); height: 70vh; box-sizing: border-box; padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--fg); font: 11px/1.45 ui-monospace, Menlo, monospace; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: pan-y; }
+
+/* the moon looked at a person: where she can go lights up (20.12.) – on (↑) coral as everything going in, back (↓) grey dashed as going out */
+.pile.target { opacity: 1; } .pile.target.up { border: 3px solid var(--rc-stroke); box-shadow: 0 0 0 5px color-mix(in srgb, var(--rc-stroke) 28%, transparent); } .pile.target.down { border: 2.5px dashed var(--mut); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mut) 18%, transparent); }
+
+/* my colours (22.12., colour-ring.js): the ground held = the tones bloom out of the finger, beside them the app as a sketch that wears them */
+#colours { inset: 0; z-index: 8; background: color-mix(in srgb, var(--bg) 97%, transparent); opacity: 0; transition: opacity .18s ease-out; } #colours.open { opacity: 1; } #colours.shuts { transition-delay: .08s; pointer-events: none; }
+#colours svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cr-tone { transform-box: fill-box; transform-origin: center; animation: cr-out .42s cubic-bezier(.2,.9,.3,1.12) both; animation-delay: calc(var(--i) * 7ms); }
+@keyframes cr-out { from { transform: translate(var(--dx), var(--dy)) scale(.15); opacity: 0; } } #colours.shuts .cr-tone { animation: cr-in .2s ease-in both; } @keyframes cr-in { to { transform: translate(var(--dx), var(--dy)) scale(.15); opacity: 0; } }
+.cr-rise, #cr-live, #cr-under { animation: cr-rise .3s ease-out .16s both; } @keyframes cr-rise { from { opacity: 0; } } #colours.still :is(.cr-tone, .cr-rise, #cr-live, #cr-under) { animation: none; } /* the screen turned: it stands at once */
+.cr-thread { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; } .cr-end { stroke: var(--bg); stroke-width: 1.5; }
+.cr-home { fill: color-mix(in srgb, var(--bg) 60%, transparent); stroke: var(--fg); stroke-width: 1.5; opacity: .7; } /* the tone it had: a finger near it catches there */
+.cr-bead { stroke: var(--ink); stroke-width: 1.4; fill: none; stroke-linecap: round; stroke-linejoin: round; } .cr-bead .full { fill: var(--ink); stroke: none; } .cr-bead > circle:first-child { stroke-width: 1.8; }
+/* the middle: the thing as the app wears it – the take = the button itself */
+.cr-middle { fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; } .cr-middle > circle { stroke-width: 3; } .cr-middle .full { stroke: none; }
+.cr-middle.of-take { stroke: var(--rc-stroke); } .cr-middle.of-take > circle { fill: var(--card); } .cr-middle.of-take .full { fill: var(--rc-stroke); }
+.cr-middle.of-similar { stroke: var(--sc-stroke); } .cr-middle.of-similar > circle { fill: var(--sc); } .cr-middle.of-similar .full { fill: var(--sc-stroke); }
+.cr-middle.of-context { stroke: var(--nest-b); } .cr-middle.of-context > circle { fill: var(--nest); } .cr-middle.of-context .full { fill: var(--nest-b); }
+.cr-middle.of-sharing { stroke: var(--mint-b); } .cr-middle.of-sharing > circle { fill: var(--mint); } .cr-middle.of-sharing .full { fill: var(--mint-b); }
+.cr-middle.of-swarm { stroke: var(--sw-stroke); } .cr-middle.of-swarm > circle { fill: var(--sw); } .cr-middle.of-swarm .full { fill: var(--sw-stroke); }
+.cr-middle.of-ground { stroke: var(--mut); } .cr-middle.of-ground > circle { fill: var(--rest); }
+.cr-name { font-family: Inter, system-ui, sans-serif; font-weight: 600; text-anchor: middle; fill: var(--fg); } /* which thing it is: its name under its sign */
+.sk-screen { fill: var(--rest); stroke: color-mix(in srgb, var(--mut) 55%, var(--rest)); stroke-width: 4; }
+.sk-lagoon { fill: var(--sc); stroke: var(--sc-stroke); stroke-width: 5; } .sk-folder { fill: var(--mint); stroke: var(--mint-b); stroke-width: 4; } .sk-one { fill: var(--sw); stroke: var(--sw-stroke); stroke-width: 4; }
+.sk-rail { fill: color-mix(in srgb, var(--bg) 88%, transparent); stroke: var(--meta-b); stroke-width: 4; } .sk-mark { fill: #fff; stroke-width: 1.3; } .sk-sharing .sk-mark { stroke: var(--mint-ink); } .sk-swarm .sk-mark { stroke: var(--sw-ink); } /* who's rail at the button: a sharing point, a swarm */
+.sk-window { fill: var(--video); stroke: var(--rc-stroke); stroke-width: 5; } .sk-someone { fill: #fff; opacity: .3; } .sk-line { fill: none; stroke: var(--rc-stroke); opacity: .6; } .sk-arc { fill: none; stroke: var(--rc-stroke); stroke-linecap: round; }
+.sk-button { fill: var(--card); stroke: var(--rc-stroke); } .sk-dot { fill: var(--rc-stroke); } .sk-now { fill: var(--c-now); }
+.sk-nest { fill: var(--nest); stroke: var(--nest-b); } .sk-chip.next { fill: var(--c-next); } .sk-chip.later { fill: var(--c-later); } .sk-sense { fill: var(--meta); stroke: var(--meta-b); }
+@media (prefers-reduced-motion: reduce) { .cr-tone, #colours.shuts .cr-tone, .cr-rise, #cr-live, #cr-under { animation: none; } }
+
+/* the ground held on (22.12., closing.js): it closes round the button, its edge four rings in the tones of the app · at rest (rest.js): one point, the ground */
+#closing { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 8900; pointer-events: none; } #closing.whole { pointer-events: all; z-index: 9001; } /* over bloom too: nothing of a finger is left */
+#closing .cl-ground { fill: var(--rest); } #closing circle { fill: none; } #closing .cl-point { fill: var(--rc-stroke); animation: breathe 1.4s ease-in-out .5s infinite; }
+#rest { position: fixed; inset: 0; z-index: 19; border: 0; padding: 0; background: var(--rest); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#rest i { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); animation: rests 3.6s ease-in-out infinite; } #rest.wakes i { animation-duration: .9s; }
+@keyframes rests { 0%, 100% { transform: translate(-50%, -50%) scale(.72); opacity: .7; } 50% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #rest i, #closing .cl-point { animation: none; } }

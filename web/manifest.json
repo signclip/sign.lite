@@ -1,0 +1,64 @@
+{
+  "name": "Sign Lite",
+  "short_name": "Sign Lite",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFBF7",
+  "theme_color": "#FAECE7",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "video/mp4",
+            ".mp4",
+            "text/markdown",
+            ".md",
+            "text/plain",
+            ".txt",
+            "text/html",
+            ".html",
+            ".htm",
+            "text/vcard",
+            "text/x-vcard",
+            ".vcf"
+          ]
+        }
+      ],
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

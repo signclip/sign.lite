@@ -1,0 +1,4 @@
+// share-amber.js in Lite — the touch for amber does nothing. The whole one lies in 9-ui/share-amber.js.
+export const amberPart = () => ({ on: async () => ({ state: 'no' }), look: async () => null, lookAll: async () => false, step: async () => null, renew: async () => null, paperAll: async () => 0, keyOf: () => null,
+  marks: () => ({ ambered: false, view: false, closed: 0, locked: false, readable: null }), forMoons: async () => null, given: () => 0, withPaper: async () => ({ opened: [], kept: [], tried: 0, added: 0 }), knows: async () => false,
+  markThere: async () => false, askKeys: async () => [], asked: async () => [], giveDevice: async () => 0, quietDevice: () => {}, objectPaper: async () => null, agreePaper: () => {}, codeOf: async () => '', signs: async () => false, dolphinHolder: async () => null });
