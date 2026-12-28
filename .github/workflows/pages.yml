@@ -20,6 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url || steps.again.outputs.page_url }}" }
     steps:
+      - name: Pages is on? Else wait for it up to 5 h (Settings → Pages → Source – GitHub Actions), so that the page goes up by itself then
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 300); do
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = workflow ]; then echo "on"; exit 0; fi
+            [ "$i" = 1 ] && echo "::warning::GitHub Pages is off here: Settings → Pages → Source: GitHub Actions"
+            sleep 60
+          done
+          echo "::error::GitHub Pages is still off"; exit 1
       - id: deploy
         continue-on-error: true
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
