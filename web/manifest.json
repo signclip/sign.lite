@@ -1,6 +1,6 @@
 {
-  "name": "Sign Lite",
-  "short_name": "Sign Lite",
+  "name": "Sign Lite Test",
+  "short_name": "Sign Lite Test",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

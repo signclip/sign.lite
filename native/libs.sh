@@ -4,7 +4,7 @@
 # Each build takes the package once from the npm registry, checks it against the SHA-512 written here (the registry's own
 # "integrity" of that version) and copies only what a browser needs. No device loads code from another server.
 # The whole app (signclip/sign.app, native/libs.sh) also carries Whisper, landmarks, faces, h3 and the map of likeness:
-# ≈ 55 MB, read and reckoned on the device after each take. Lite leaves them out; the app finds none and goes on without.
+# ≈ 67 MB. Lite leaves them out and asks for none (signclip/sign, lite/parts.mjs: MODELS, PARTS).
 # A new version = the line below with its integrity (npm view <package>@<version> dist.integrity), as in sign.app.
 set -eu
 out=$1
