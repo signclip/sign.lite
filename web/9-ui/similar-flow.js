@@ -16,7 +16,7 @@
 
 import { idKey } from '../1-model/ids.js';
 import { similar } from '../7-similar/filter.js';
-import { passes, ordered, byPerson, pileOrder, apartOf, asideRow, EARLIER_MAX, MANY, lagoonPoints, planePoints, panWithin, seenOn, duneNear, changedSince } from './similar-view.js';
+import { chosenIn, passes, ordered, byPerson, pileOrder, apartOf, asideRow, EARLIER_MAX, MANY, lagoonPoints, planePoints, panWithin, seenOn, duneNear, changedSince } from './similar-view.js';
 import { lagoonPlane } from './similar-lagoon.js';
 import { middleNow } from '../5-take/where.js';
 import { layoutOf } from './similar-arrange.js';
@@ -95,10 +95,7 @@ export function similarFlow(A) {
     A.data.search = s.search; A.data.kindLagoon = null;
     navigator.vibrate?.(8);
     if (r) {
-      const f = A.st.filters, value = { ...f.value }, on = { ...f.on };
-      const put = (k, list) => { if (list?.length) { value[k] = list; on[k] = true; } };
-      put('initial', r.letters); put('dune', r.dune ? [r.dune] : []); put('sharing', [...(r.persons ?? []), ...r.sharingPoints.map((x) => x.label)]); // who and sharing point are one (27.11.)
-      A.dispatch({ type: 'filters', filters: { ...f, value, on, range: Object.keys(r.weite).length ? { ...wideOpen(), ...r.weite } : f.range } });
+      A.dispatch({ type: 'filters', filters: chosenIn(r, A.st.filters) });
       const v = r.view, chainNamed = (name) => { const d = e.chain?.defs.get(name); return d?.id ? A.index.chain(writeIdOf(d.id)) : null; };
       const focus = v.focus ? chainNamed(v.focus) : null;
       if (focus) { const refs = kindOf(focus) === 'series' ? [...new Set((focus.lines?.[0]?.text ?? '').match(/:chain\.\d+/g) ?? [])].map((n) => focus.defs.get(n.slice(1))?.id).filter(Boolean).map((id) => A.index.chain(writeIdOf(id))).filter(Boolean) : [focus]; guestLine(refs, false); }

@@ -1,6 +1,6 @@
 #!/bin/sh
 # sync.sh [folder of signclip/sign] — lay the Lite copy anew into web/. Run from this folder, then commit.
-# The code is written in signclip/sign; lite/ in its app folder says which parts are out (parts.json) and what stands in for
+# The code is written in signclip/sign; lite/ in its app folder says which parts are out and why (parts.mjs) and what stands in for
 # them (stubs/). This repo only publishes the copy (GitHub Pages). Only what is committed there is copied: web/VERSION names it.
 set -e
 SRC="${1:-../sign}"
