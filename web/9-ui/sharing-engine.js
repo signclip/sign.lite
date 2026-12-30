@@ -22,7 +22,7 @@
 
 import { work } from './bloom-work.js';
 import { connect } from '../2-storage/connect.js';
-import { note as debugNote } from './debug.js';
+import { note as debugNote, logFile, copyHere } from './debug.js';
 import { tidePart } from './share-tide.js';
 import { accountPart } from './share-accounts.js';
 import { swarmPart } from './share-swarm.js';
@@ -152,25 +152,13 @@ export async function mountSharing({ panel, chosen = () => [], onChoose = () => 
     last: kept('sign.upkeep'), // ruleKey → ms of its last run (this device only)
     running: false,
   };
-  /** The network log as a wavelet (held on the note line): to find a failure. */
   /**
-   * The log out of the phone (30.11., user: „wie finde ich die debug.txt?“ – nothing called it any more): held long on the
-   * empty sheet of the sharing menu = copied as text (paste it into a chat), and offered as sign-debug.txt to share where
-   * the phone can (the web app: the share sheet or a download; the APK: the clipboard).
+   * The network log as text over the menu, to find a failure (30.11., user: „wie finde ich die debug.txt?“ · 19.12.): the note tapped, or the
+   * empty part of the menu held (30.12.: it asked for a role the menu no longer has, so nothing came). In the clipboard at once where
+   * the browser lets it, and selectable in every one – a long press there = Select All · Copy; tapped beside = gone.
    */
-  async function exportLog() {
-    navigator.vibrate?.([15, 40, 15]);
-    const wavelet = await debugFile().catch(() => null);
-    if (!wavelet) return say(t('debug.none'));
-    let shared = false;
-    try { if (navigator.canShare?.({ files: [wavelet] })) { await navigator.share({ files: [wavelet], title: 'sign-debug.txt' }); shared = true; } } catch { /* closed or not possible */ }
-    if (!shared && !globalThis.Capacitor?.isNativePlatform?.()) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(wavelet); a.download = 'sign-debug.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); shared = true; } catch { /* no download */ } }
-    return say(t('debug.copied'));
-  }
-  /** The log as text over the menu (19.12.): selectable in every browser – a long press there = Select All · Copy; tapped beside = gone. */
   async function showLog() {
-    const { logFile } = await import('./debug.js');
-    const text = await logFile(globalThis.SIGN_VERSION ?? '').text();
+    const text = await (await logHere()).text();
     copy(text).catch(() => null); // where the browser lets it: in the clipboard at once
     const el = document.createElement('div');
     el.id = 'log-view';
@@ -182,23 +170,8 @@ export async function mountSharing({ panel, chosen = () => [], onChoose = () => 
     area.focus(); area.select(); area.setSelectionRange?.(0, text.length);
     return null;
   }
-  async function debugFile() { const { logFile } = await import('./debug.js'); const wavelet = logFile(globalThis.SIGN_VERSION ?? ''); await copy(await wavelet.text()).catch(() => null); return wavelet; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  /** The log with what helps whoever reads it somewhere else (30.12.): which copy runs here, how far my way in has come, how much still waits to be sent. */
+  async function logHere() { return logFile(await copyHere(), { way: wayNow(), waiting: sending.waiting.length }); }
 
   let amberWith = null; deviceKeys().then((k) => { amberWith = k.markKnot; }, () => {}); // the list is ambered like every .sign
   const meta = () => ({ device, person, now: Date.now(), time: timeLabel(Date.now()), markKnot: amberWith });
@@ -243,6 +216,7 @@ export async function mountSharing({ panel, chosen = () => [], onChoose = () => 
     for (const [k, n] of after) { const fresh = n - (before.get(k) ?? 0); if (fresh > 0 || !sendTotals.has(k)) sendTotals.set(k, (sendTotals.get(k) ?? 0) + Math.max(0, fresh) || n); }
     sendProgress();
   }
+  const labelOf = (id) => s.entries.find((e) => e.id === id)?.label ?? null;
   const sending = sendingOf({
     read: (path) => (own.blob ? own.blob(path) : piecesIn(own, path)), // the wavelet on the disk, unread: sending asks piece by piece (27.11.)
     target: (id) => {
@@ -255,7 +229,7 @@ export async function mountSharing({ panel, chosen = () => [], onChoose = () => 
     save: (list) => keep('sign.sending', list),
     allowed: () => !globalThis.navigator?.connection?.saveData,
     // the line as it really is, for the debug file: every wavelet of 1 MB or more with its speed
-    onSent: ({ to, path, bytes, ms }) => { queueMicrotask(sendProgress); if (bytes >= 1048576) debugNote({ method: 'sent', where: shortly(to, path), status: `${(bytes / 1048576).toFixed(1)} MB at ${((bytes * 8) / 1e6 / Math.max(0.001, ms / 1000)).toFixed(1)} Mbit/s`, ms }); },
+    onSent: ({ to, path, bytes, ms }) => { const at = labelOf(to); if (at) index()?.addPath?.(at, path); queueMicrotask(sendProgress); if (bytes >= 1048576) debugNote({ method: 'sent', where: shortly(to, path), status: `${(bytes / 1048576).toFixed(1)} MB at ${((bytes * 8) / 1e6 / Math.max(0.001, ms / 1000)).toFixed(1)} Mbit/s`, ms }); },
     onFailed: ({ to, path, error }) => {
       debugNote({ method: 'send', where: shortly(to, path), error: error.slice(0, 200), ms: 0 });
       const sp = isRefused(error) ? s.open.get(s.entries.findIndex((e) => e.id === to) + 1) : null;
@@ -1752,7 +1726,7 @@ export async function mountSharing({ panel, chosen = () => [], onChoose = () => 
       };
       requestAnimationFrame(step);
     },
-    holdLong: () => { if (role === 'sheet') return exportLog(); if (role?.startsWith('swarm:')) navigator.vibrate?.(15); if (circleOf(role) != null) { navigator.vibrate?.(15); s.flash = role; draw(); } }, // held on: now carried = everything so far too (15.11.)
+    holdLong: () => { if (role === 'sheet') return showLog(); if (role?.startsWith('swarm:')) navigator.vibrate?.(15); if (circleOf(role) != null) { navigator.vibrate?.(15); s.flash = role; draw(); } }, // held on: now carried = everything so far too (15.11.)
     holdMove: () => null, // the line that follows the finger is drawn by paint-sharing.js
 
 
@@ -1861,7 +1835,7 @@ export async function mountSharing({ panel, chosen = () => [], onChoose = () => 
     panel.hidden = !on;
     if (!on) { sheet_?.close(); sheet_ = null; s.pending = null; s.held = null; if (s.carry) { s.carry = null; s.pulse = null; } swarm.close({ silent: true }); mine.close(); here.close(); } // closed: nothing prepared waits, nobody carried, no swarm read on
     if (on && !s.note && asksNow()) s.note = t('hello.anew', { label: asksNow().label }); // also after the app was closed in between: who asks – a sharing point that left my list asks nothing (25.12.)
-    if (on) { s.appear = true; draw(); look(); lookNow(); sending.wake(); sending.run().catch(() => {}); askBack().then((back) => { if (back.length) { showSources(); if (!panel.hidden) draw(); } }, () => {}); byItself.start(); byItself.refresh().then(() => { if (!panel.hidden) draw(); }, () => {}); loadApps().catch(() => {}); swarm.lookAll().catch(() => {}); lookGiven(); if (ctx.role === 'moon' || ctx.moon) givenCount().catch(() => {}); }
+    if (on) { s.appear = true; draw(); look(); lookNow(); copyHere(); sending.wake(); sending.run().catch(() => {}); askBack().then((back) => { if (back.length) { showSources(); if (!panel.hidden) draw(); } }, () => {}); byItself.start(); byItself.refresh().then(() => { if (!panel.hidden) draw(); }, () => {}); loadApps().catch(() => {}); swarm.lookAll().catch(() => {}); lookGiven(); if (ctx.role === 'moon' || ctx.moon) givenCount().catch(() => {}); }
   }
   /** One step back (Android back, → in the accounts): an account → the accounts → closed. → true if it stepped */
   function back() {
@@ -1877,7 +1851,9 @@ export async function mountSharing({ panel, chosen = () => [], onChoose = () => 
   }
 
   return {
-    handlers, debugFile, draw, tapped, carry, connectionAt, connect: reach, addConnection, duneOnto, duneOff, importContacts,
+    /** The sharing points a take is still on its way to, by their label (30.12.) – none once it lies there whole. take: its chain's path. */
+    owes: (take) => sending.owes(take).map(labelOf).filter(Boolean),
+    handlers, draw, tapped, carry, connectionAt, connect: reach, addConnection, duneOnto, duneOff, importContacts,
     /** Where and when the groups took someone in, as last read (29.11., for the map: dune-map.js swarmMarks). */
     whereAll: () => [...swarm.wheres(), ...viaApi.wheres()],
     /** A wavelet of another system (29.11., via-api.js): its rows as arrivals at a project's sharing points. → { came, placed, skipped } */

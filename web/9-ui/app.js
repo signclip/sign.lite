@@ -692,10 +692,12 @@ export async function start({ locales, lang = navigator.language.slice(0, 2) }) 
     A.data.stackOrder = L.stackRows ? stackOrder(st.lines, st.filters, stackEntry) : null; // chosen and ordered by the same rails as the lagoon // Similar full glides by itself (glideFull)
     // where a take lands, at the take like its strands (18.12., user: „ggf. separat eine visuelle Anzeige wie bei den Strands
     // direkt am Take … für swarm und sharingpoint der liegt“): its sharing points left of the button, its swarm right
+    // 30.12. (user: „Wie wird gesehen was bei Lite sync wird“): a sharing point the take is still on its way to stands there
+    // too, dashed (w.way); its line turns solid the moment the take's last wavelet, the chain, lies there
     const landsSides = (w) => {
       if (!w) return null;
       const swarms = new Set((A.data.snap?.cards ?? []).filter((c) => c.group).map((c) => c.label)), where = [...(w.tide ? [`tide:${w.tide}`] : []), ...(w.sharing ?? [])];
-      const left = [...where.filter((n) => !swarms.has(n)).map((n) => (n.startsWith('tide:') ? { key: n, label: n.slice(5), kind: 'tide' } : { key: `sp:${n}`, label: n === 'own' ? 'LocalStorage' : n, kind: 'sharing' })), ...(w.device && w.device !== 'her' ? [{ key: `device:${w.device}`, label: A.t?.('open.deviceChip') ?? 'device', kind: 'device' }] : [])]; // sharing points: folders, areas, a thing (18.12.)
+      const left = [...where.filter((n) => !swarms.has(n)).map((n) => (n.startsWith('tide:') ? { key: n, label: n.slice(5), kind: 'tide' } : { key: `sp:${n}`, label: n === 'own' ? 'LocalStorage' : n, kind: 'sharing' })), ...(w.way ?? []).filter((n) => !where.includes(n)).map((n) => ({ key: `sp:${n}`, label: n, kind: 'sharing', way: true })), ...(w.device && w.device !== 'her' ? [{ key: `device:${w.device}`, label: A.t?.('open.deviceChip') ?? 'device', kind: 'device' }] : [])]; // sharing points: folders, areas, a thing (18.12.)
       const right = [...where.filter((n) => swarms.has(n)).map((n) => ({ key: `sp:${n}`, label: n, kind: 'swarm' })), ...(w.person ? [{ key: `sp:${w.person}`, label: w.person, kind: 'who' }] : [])]; // the swarm: a group, someone
       return left.length || right.length ? { left, right } : null;
     };
@@ -703,11 +705,11 @@ export async function start({ locales, lang = navigator.language.slice(0, 2) }) 
       const take = s0.rec === 'idle' && s0.chosenLine == null ? (s0.lines.at(-1)?.takes ?? [])[s0.at] ?? null : null;
       if (!take) return null;
       if (A.data.guestAt?.[take.id]) return landsSides(A.similar?.woher?.() ?? null); // the person carried into the line: where her takes land
-      const c = A.chainAt?.(take.id);
-      if (!c) return landsSides({ sharing: ['own'] }); // just taken: it lands here
+      const c = A.chainAt?.(take.id), way = A.engine?.owes?.(take.id) ?? [];
+      if (!c) return landsSides({ sharing: ['own'], way }); // just taken: it lands here
       const at = [...(A.index?.tables?.sharingPoints?.get(c.head?.id?.u) ?? [])].map((x) => String(x).split(':')[0]); // every copy, by its u_ (3-index/index.js addPath)
       const by = c.head?.['@'], on = c.head?.id?.q;
-      return landsSides({ sharing: [...new Set([c.from?.store, ...at].filter(Boolean))], person: by && by !== A.person?.label ? by : null, device: on && on !== A.device?.id ? on : null }); // mine, from here: told by LocalStorage alone
+      return landsSides({ sharing: [...new Set([c.from?.store, ...at].filter(Boolean))], way, person: by && by !== A.person?.label ? by : null, device: on && on !== A.device ? on : null }); // mine, from here: told by LocalStorage alone
     }
     const takeData = { holding: A.data.holding, lands: landsOfTake(st), landsHeld: A.data.landsHeld ?? null, work: work.of, windowPath: A.data.windowPath ?? null, singlePath: A.data.singlePath ?? null, /* what a touch set going, where it goes on (bloom-work.js, 17.12.) */ composition, /* something chosen at who: the button's ring in sand (18.12.) */ clip, w: innerWidth, fan: A.data.fan, fanOff: A.data.fanOff, fanShift: A.data.fanShift, stackDrag: A.data.stackDrag, stackOrder: A.data.stackOrder, /* the stacked lines follow the finger and the rails (27.11.) */ playing: Boolean(A.player?.playing), thumbs: A.data.thumbs, thumbOf: A.thumbOf, buttonPic: A.data.buttonPic, cut: A.data.cut, cutRow: A.data.cutRow, rests: A.data.rests, lineShift: A.data.lineShift, split: A.data.split, calm: A.data.calm, timers: A.data.timers, flow: A.heard?.state, auto: A.settings.restartMs != null, autoWaits: A.settings.restartMs != null && Boolean(A.calm?.waiting), meter: A.settings.restartMs != null || A.settings.stillEndMs > 0, range: st.filters.range ?? {}, ranging: A.data.ranging, series: isLive(st) && !st.typing ? A.data.kindCounts?.series ?? 0 : 0, linesN: isLive(st) && !st.typing && st.rec === 'idle' ? st.lines.filter((l) => l.takes?.length).length : 0 };
     const svg = (L.lines?.t >= 1 ? '' : takeSvg(st, L, takeData)) // grown whole, the frame covers the take: only the lines are drawn

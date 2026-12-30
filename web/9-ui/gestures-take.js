@@ -2583,7 +2583,7 @@ export function gesturesOf(A) {
     }
     if (ev.type === 'release' && r) { heldSelf = false; on(deviceRole(r)); return H.dragEnd(e && document.elementFromPoint(e.clientX, e.clientY), false); }
     if (ev.type === 'hold' && r === 'sp:0') heldSelf = true; // my circle held: what is carried from it now takes all stored too (05.12., one circle instead of two bubbles)
-    if (ev.type === 'hold' && r) { on(deviceRole(r)); return H.holdLong?.(); }
+    if (ev.type === 'hold') { on(!r || r === 'sharing' ? 'sheet' : deviceRole(r)); return H.holdLong?.(); } // its empty part held = the log, as text (30.12.)
     // squeezed shut (01.12., user: „das Sharing point Menü soll sich auch durch Zusammenzoomen wieder schließen lassen“): two fingers
     // together below 75 % close it – not in an open swarm (there it gives the cards back), not on an account card (it shrinks)
     if (ev.type === 'pinch' && ev.phase !== 'end' && ev.scale < SHUT && !A.data.snap?.swarm && !/^(browse|person):/.test(r ?? '')) { shutByPinch = true; navigator.vibrate?.(6); return A.engine.show(false); }
