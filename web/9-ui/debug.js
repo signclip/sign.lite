@@ -4,11 +4,13 @@
 //            hold the line under the circles in the sharing menu = the log as a wavelet into the share row.
 //            Passwords, tokens, accounts, wavelet names and contents never go in: only method, host, the kind of path
 //            (redact), status, the error's text.
-// Depends:   browser fetch, pocket.js (kept on this device)
-// Test:      tests/ui.test.mjs (redact)
+//            Its first line says which copy runs here (30.12.): Lite or App, and the state of this repo it was laid from.
+// Depends:   browser fetch, pocket.js (kept on this device), 1-model/has.js
+// Test:      tests/ui.test.mjs (redact), tests/lite.test.mjs (the copy named)
 // Limits:    the last 120 requests, ≤ 40 KB · kept on this device until replaced.
 
 import { pocket } from '../2-storage/pocket.js';
+import { OUT } from '../1-model/has.js';
 
 const KEY = 'sign.debug', MAX = 120;
 
@@ -68,10 +70,22 @@ export function installDebug(g = globalThis) {
 /** A step of the app worth knowing on a phone (30.11.): what – 'map', 'whisper' –, how far, and an error if one came. */
 export function step(what, how, error = null, ms = 0) { note({ method: what, where: String(how).slice(0, 120), ...(error ? { error: String(error?.message ?? error).slice(0, 300) } : { status: 'ok' }), ms }); }
 
-/** The log as a text wavelet (one line per request), with the app version and the device's view of the network. */
-export function logFile(version = '') {
+/**
+ * Which copy runs here (30.12.): 'Lite 2ecf5775 2026-12-29' – VERSION lies beside index.html, laid there with every sync
+ * (sync.sh of sign.app and of sign.lite); '?' where it cannot be read (offline, or straight out of this repo). Read once, as the
+ * sharing menu opens: Safari shares and copies only right after a touch, so nothing is fetched between the touch and the log.
+ */
+let known = null;
+export const copyHere = (given = null) => (given ? readCopy(given) : (known ??= readCopy().then((x) => { if (x.endsWith('?')) known = null; return x; })));
+async function readCopy({ out = OUT, fetch = globalThis.fetch } = {}) {
+  const [state, day] = await fetch(new URL('../VERSION', import.meta.url)).then((r) => (r.ok ? r.text() : ''), () => '').then((x) => x.trim().split(' '));
+  return `${out.length ? 'Lite' : 'App'} ${/^[0-9a-f]{40}$/.test(state) ? `${state.slice(0, 8)} ${day ?? ''}`.trim() : '?'}`;
+}
+
+/** The log as a text wavelet (one line per request), with the app version and the device's view of the network. more: { how far the way in has come, how many wavelets still wait to be sent } */
+export function logFile(version = '', { way = null, waiting = null } = {}) {
   const lines = read().map((e) => `${e.t} ${e.method} ${e.where} ${e.status ?? `ERROR ${e.error}`} ${e.ms}ms${e.hidden ? ' (in background)' : ''}${e.online === false ? ' (offline)' : ''}`);
   const native = globalThis.Capacitor?.isNativePlatform?.() ? 'APK' : 'web';
-  const head = `Sign ${version} · ${native} · ${navigator.userAgent}\nonline: ${navigator.onLine} · webgpu: ${Boolean(navigator.gpu)} · memory: ${navigator.deviceMemory ?? '?'} GB · isolated: ${Boolean(globalThis.crossOriginIsolated)} · service worker: ${Boolean(navigator.serviceWorker?.controller)}\n\n`;
+  const head = `Sign ${version} · ${native} · ${navigator.userAgent}\n${way == null && waiting == null ? '' : `way in: ${way ?? 'none yet'} · wavelets that wait to be sent: ${waiting ?? 0}\n`}online: ${navigator.onLine} · webgpu: ${Boolean(navigator.gpu)} · memory: ${navigator.deviceMemory ?? '?'} GB · isolated: ${Boolean(globalThis.crossOriginIsolated)} · service worker: ${Boolean(navigator.serviceWorker?.controller)}\n\n`;
   return new File([head + lines.join('\n') + '\n'], 'sign-debug.txt', { type: 'text/plain' });
 }

@@ -86,7 +86,10 @@ export function sendingOf({ read, target, load = () => [], save = () => {}, allo
   let jobs = [];
   try { const had = load(); if (Array.isArray(had)) jobs = had.filter((j) => j && j.to && j.path); } catch { /* nothing kept */ }
   const rest = new Map(); // to → { until, tries }: a sharing point that did not answer
-  const keepList = () => { try { save(jobs.map(({ to, path, take, parked }) => ({ to, path, take, ...(parked ? { parked } : {}) }))); } catch { /* not kept: the list lives as long as the app */ } };
+  const owed = new Map(); // take → the sharing points it is still on its way to (30.12.): asked at every drawing of the take, so it stands beside the list
+  const owe = () => { owed.clear(); for (const j of jobs) (owed.get(j.take ?? j.path) ?? owed.set(j.take ?? j.path, new Set()).get(j.take ?? j.path)).add(j.to); };
+  owe();
+  const keepList = () => { owe(); try { save(jobs.map(({ to, path, take, parked }) => ({ to, path, take, ...(parked ? { parked } : {}) }))); } catch { /* not kept: the list lives as long as the app */ } };
   const drop = (job) => { jobs = jobs.filter((j) => j !== job); };
 
   /** New jobs: [{ to, path, take }] (take: what belongs together, the chain's path). The same wavelet to the same sharing point is one job. */
@@ -179,6 +182,8 @@ export function sendingOf({ read, target, load = () => [], save = () => {}, allo
     /** A sharing point is reachable again (online, opened anew): its rest ends. */
     wake(to = null) { if (to == null) rest.clear(); else rest.delete(to); },
     get waiting() { return jobs.map((j) => ({ ...j })); },
+    /** The sharing points this take is still on its way to (30.12.): none = it lies whole wherever it shall lie, its chain went last. take: its chain's path → [to] */
+    owes: (take) => [...(owed.get(take) ?? [])],
     get running() { return flying.size > 0; },
   };
 }

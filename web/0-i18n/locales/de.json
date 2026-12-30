@@ -120,8 +120,6 @@
   "connections.none": "Nichts Passendes: Datum, Nummer, Mail oder Profil-Link",
   "connections.contacts": "{n} Kontakte herein",
   "api.came": "{n} Zeilen eines anderen Systems herein, {on} davon auf der Karte",
-  "debug.copied": "Protokoll (sign-debug.txt) kopiert – in den Chat einfügen",
-  "debug.none": "Kein Protokoll",
   "connections.born": "{who}: Geburtstag {date}",
   "connections.empty": "Noch keine Kontakte – meine Blase tippen: eine .vcf aus der Kontakte-App",
   "connections.out": "{n} Kontakte → {name}",

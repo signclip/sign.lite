@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="424" viewBox="0 0 720 424" role="img" aria-label="Jede Datei der App ein Punkt, Ordner für Ordner: was mit diesem Sync nach Lite kam, was in App und Lite liegt, Platzhalter, was nur in der App liegt">
+<style>text { font: 13px Inter, system-ui, sans-serif; fill: #222; } .m { fill: #6f6c64; }</style>
+<rect width="720" height="424" rx="18" fill="#faf9f7"/>
+<text x="28" y="38">0-i18n</text>
+<circle cx="132" cy="34" r="5.4" fill="#D85A30"><title>locales/de.json</title></circle>
+<circle cx="146" cy="34" r="5.4" fill="#D85A30"><title>locales/en.json</title></circle>
+<circle cx="160" cy="34" r="4.4" fill="#8fb6e0"><title>t.js</title></circle>
+<text x="28" y="64">1-model</text>
+<circle cx="132" cy="60" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>amber.js</title></circle>
+<circle cx="146" cy="60" r="4.4" fill="#8fb6e0"><title>context-edit.js</title></circle>
+<circle cx="160" cy="60" r="4.4" fill="#8fb6e0"><title>context.js</title></circle>
+<circle cx="174" cy="60" r="4.4" fill="#8fb6e0"><title>cove-line.js</title></circle>
+<circle cx="188" cy="60" r="4.4" fill="#8fb6e0"><title>crypto.js</title></circle>
+<circle cx="202" cy="60" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>direct-wire.js</title></circle>
+<circle cx="216" cy="60" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>dolphin.js</title></circle>
+<circle cx="230" cy="60" r="4.4" fill="#8fb6e0"><title>dune-text.js</title></circle>
+<circle cx="244" cy="60" r="4.4" fill="#8fb6e0"><title>eaf.js</title></circle>
+<circle cx="258" cy="60" r="4.4" fill="#8fb6e0"><title>flow-line.js</title></circle>
+<circle cx="272" cy="60" r="4.4" fill="#8fb6e0"><title>has.js</title></circle>
+<circle cx="286" cy="60" r="4.4" fill="#8fb6e0"><title>hash-stream.js</title></circle>
+<circle cx="300" cy="60" r="4.4" fill="#8fb6e0"><title>hash.js</title></circle>
+<circle cx="314" cy="60" r="4.4" fill="#8fb6e0"><title>ids.js</title></circle>
+<circle cx="328" cy="60" r="4.4" fill="#8fb6e0"><title>json.js</title></circle>
+<circle cx="342" cy="60" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>kdm.js</title></circle>
+<circle cx="356" cy="60" r="4.4" fill="#8fb6e0"><title>light.js</title></circle>
+<circle cx="370" cy="60" r="4.4" fill="#8fb6e0"><title>limits.js</title></circle>
+<circle cx="384" cy="60" r="4.4" fill="#8fb6e0"><title>markdown.js</title></circle>
+<circle cx="398" cy="60" r="4.4" fill="#8fb6e0"><title>media-codec.js</title></circle>
+<circle cx="412" cy="60" r="4.4" fill="#8fb6e0"><title>media-head.js</title></circle>
+<circle cx="426" cy="60" r="4.4" fill="#8fb6e0"><title>media-meta.js</title></circle>
+<circle cx="440" cy="60" r="4.4" fill="#8fb6e0"><title>mp4-duration.js</title></circle>
+<circle cx="454" cy="60" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>near-wire.js</title></circle>
+<circle cx="468" cy="60" r="4.4" fill="#8fb6e0"><title>notation.js</title></circle>
+<circle cx="482" cy="60" r="4.4" fill="#8fb6e0"><title>pdf.js</title></circle>
+<circle cx="496" cy="60" r="4.4" fill="#8fb6e0"><title>people-import.js</title></circle>
+<circle cx="510" cy="60" r="4.4" fill="#8fb6e0"><title>shares.js</title></circle>
+<circle cx="524" cy="60" r="4.4" fill="#8fb6e0"><title>sigml.js</title></circle>
+<circle cx="538" cy="60" r="4.4" fill="#8fb6e0"><title>stem.js</title></circle>
+<circle cx="552" cy="60" r="4.4" fill="#8fb6e0"><title>symbols.js</title></circle>
+<circle cx="566" cy="60" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>tideline.js</title></circle>
+<circle cx="580" cy="60" r="4.4" fill="#8fb6e0"><title>time.js</title></circle>
+<circle cx="594" cy="60" r="4.4" fill="#8fb6e0"><title>vcard.js</title></circle>
+<circle cx="608" cy="60" r="4.4" fill="#8fb6e0"><title>wav.js</title></circle>
+<circle cx="622" cy="60" r="4.4" fill="#8fb6e0"><title>wavelet-name.js</title></circle>
+<circle cx="636" cy="60" r="4.4" fill="#8fb6e0"><title>wavelet.js</title></circle>
+<circle cx="650" cy="60" r="4.4" fill="#8fb6e0"><title>words.js</title></circle>
+<circle cx="664" cy="60" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>x509.js</title></circle>
+<circle cx="678" cy="60" r="4.4" fill="#8fb6e0"><title>xml.js</title></circle>
+<circle cx="692" cy="60" r="4.4" fill="#8fb6e0"><title>zip.js</title></circle>
+<text x="28" y="90">2-storage</text>
+<circle cx="132" cy="86" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>amber-beside.js</title></circle>
+<circle cx="146" cy="86" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>amber-keys.js</title></circle>
+<circle cx="160" cy="86" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>amber-store.js</title></circle>
+<circle cx="174" cy="86" r="4.4" fill="#8fb6e0"><title>at-once.js</title></circle>
+<circle cx="188" cy="86" r="4.4" fill="#8fb6e0"><title>connect.js</title></circle>
+<circle cx="202" cy="86" r="4.4" fill="#8fb6e0"><title>dav-fetch.js</title></circle>
+<circle cx="216" cy="86" r="4.4" fill="#8fb6e0"><title>flow-count.js</title></circle>
+<circle cx="230" cy="86" r="4.4" fill="#8fb6e0"><title>gateway-ask.js</title></circle>
+<circle cx="244" cy="86" r="4.4" fill="#8fb6e0"><title>gateway-store.js</title></circle>
+<circle cx="258" cy="86" r="4.4" fill="#8fb6e0"><title>layout.js</title></circle>
+<circle cx="272" cy="86" r="4.4" fill="#8fb6e0"><title>list.js</title></circle>
+<circle cx="286" cy="86" r="4.4" fill="#8fb6e0"><title>local-storage.js</title></circle>
+<circle cx="300" cy="86" r="4.4" fill="#8fb6e0"><title>login-flow.js</title></circle>
+<circle cx="314" cy="86" r="4.4" fill="#8fb6e0"><title>memory.js</title></circle>
+<circle cx="328" cy="86" r="4.4" fill="#8fb6e0"><title>move-note.js</title></circle>
+<circle cx="342" cy="86" r="4.4" fill="#8fb6e0"><title>nextcloud.js</title></circle>
+<circle cx="356" cy="86" r="4.4" fill="#8fb6e0"><title>once.js</title></circle>
+<circle cx="370" cy="86" r="4.4" fill="#8fb6e0"><title>one-login.js</title></circle>
+<circle cx="384" cy="86" r="4.4" fill="#8fb6e0"><title>own-folder.js</title></circle>
+<circle cx="398" cy="86" r="4.4" fill="#8fb6e0"><title>pieces.js</title></circle>
+<circle cx="412" cy="86" r="4.4" fill="#8fb6e0"><title>plugged-folder.js</title></circle>
+<circle cx="426" cy="86" r="4.4" fill="#8fb6e0"><title>pocket.js</title></circle>
+<circle cx="440" cy="86" r="4.4" fill="#8fb6e0"><title>routes.js</title></circle>
+<circle cx="454" cy="86" r="5.4" fill="#D85A30"><title>sending.js</title></circle>
+<circle cx="468" cy="86" r="4.4" fill="#8fb6e0"><title>sharing-line.js</title></circle>
+<circle cx="482" cy="86" r="4.4" fill="#8fb6e0"><title>sharing-point.js</title></circle>
+<circle cx="496" cy="86" r="4.4" fill="#8fb6e0"><title>sharing-points.js</title></circle>
+<circle cx="510" cy="86" r="4.4" fill="#8fb6e0"><title>signer.js</title></circle>
+<circle cx="524" cy="86" r="4.4" fill="#8fb6e0"><title>spec.js</title></circle>
+<circle cx="538" cy="86" r="4.4" fill="#8fb6e0"><title>sync-write-worker.js</title></circle>
+<circle cx="552" cy="86" r="4.4" fill="#8fb6e0"><title>sync-write.js</title></circle>
+<circle cx="566" cy="86" r="4.4" fill="#8fb6e0"><title>tiered.js</title></circle>
+<circle cx="580" cy="86" r="4.4" fill="#8fb6e0"><title>touched.js</title></circle>
+<circle cx="594" cy="86" r="4.4" fill="#8fb6e0"><title>upkeep.js</title></circle>
+<circle cx="608" cy="86" r="4.4" fill="#8fb6e0"><title>webdav.js</title></circle>
+<text x="28" y="116">3-index</text>
+<circle cx="132" cy="112" r="4.4" fill="#8fb6e0"><title>ask-senses.js</title></circle>
+<circle cx="146" cy="112" r="4.4" fill="#8fb6e0"><title>atlas.js</title></circle>
+<circle cx="160" cy="112" r="4.4" fill="#8fb6e0"><title>atolls.js</title></circle>
+<circle cx="174" cy="112" r="4.4" fill="#8fb6e0"><title>context-map.js</title></circle>
+<circle cx="188" cy="112" r="4.4" fill="#8fb6e0"><title>follow.js</title></circle>
+<circle cx="202" cy="112" r="4.4" fill="#8fb6e0"><title>index.js</title></circle>
+<circle cx="216" cy="112" r="4.4" fill="#8fb6e0"><title>merged.js</title></circle>
+<circle cx="230" cy="112" r="4.4" fill="#8fb6e0"><title>parts.js</title></circle>
+<circle cx="244" cy="112" r="4.4" fill="#8fb6e0"><title>select.js</title></circle>
+<circle cx="258" cy="112" r="4.4" fill="#8fb6e0"><title>self.js</title></circle>
+<circle cx="272" cy="112" r="4.4" fill="#8fb6e0"><title>senses.js</title></circle>
+<circle cx="286" cy="112" r="4.4" fill="#8fb6e0"><title>sqlite-worker.js</title></circle>
+<circle cx="300" cy="112" r="4.4" fill="#8fb6e0"><title>sqlite.js</title></circle>
+<circle cx="314" cy="112" r="4.4" fill="#8fb6e0"><title>tables.js</title></circle>
+<circle cx="328" cy="112" r="4.4" fill="#8fb6e0"><title>tally.js</title></circle>
+<circle cx="342" cy="112" r="4.4" fill="#8fb6e0"><title>vectors.js</title></circle>
+<text x="28" y="142">4-save</text>
+<circle cx="132" cy="138" r="4.4" fill="#8fb6e0"><title>add-echo.js</title></circle>
+<circle cx="146" cy="138" r="4.4" fill="#8fb6e0"><title>add-line.js</title></circle>
+<circle cx="160" cy="138" r="4.4" fill="#8fb6e0"><title>ask-take.js</title></circle>
+<circle cx="174" cy="138" r="4.4" fill="#8fb6e0"><title>chain-wavelets.js</title></circle>
+<circle cx="188" cy="138" r="4.4" fill="#8fb6e0"><title>import-take.js</title></circle>
+<circle cx="202" cy="138" r="4.4" fill="#8fb6e0"><title>remove.js</title></circle>
+<circle cx="216" cy="138" r="4.4" fill="#8fb6e0"><title>save-similar.js</title></circle>
+<circle cx="230" cy="138" r="4.4" fill="#8fb6e0"><title>save-take.js</title></circle>
+<circle cx="244" cy="138" r="4.4" fill="#8fb6e0"><title>share-take.js</title></circle>
+<text x="28" y="168">5-take</text>
+<circle cx="132" cy="164" r="4.4" fill="#8fb6e0"><title>intake.js</title></circle>
+<circle cx="146" cy="164" r="4.4" fill="#8fb6e0"><title>listen.js</title></circle>
+<circle cx="160" cy="164" r="4.4" fill="#8fb6e0"><title>recorder.js</title></circle>
+<circle cx="174" cy="164" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>relay.js</title></circle>
+<circle cx="188" cy="164" r="4.4" fill="#8fb6e0"><title>resample.js</title></circle>
+<circle cx="202" cy="164" r="4.4" fill="#8fb6e0"><title>settings.js</title></circle>
+<circle cx="216" cy="164" r="4.4" fill="#8fb6e0"><title>sound-on.js</title></circle>
+<circle cx="230" cy="164" r="4.4" fill="#8fb6e0"><title>voice.js</title></circle>
+<circle cx="244" cy="164" r="4.4" fill="#8fb6e0"><title>where.js</title></circle>
+<circle cx="258" cy="164" r="4.4" fill="#8fb6e0"><title>whisper-engine.js</title></circle>
+<circle cx="272" cy="164" r="4.4" fill="#8fb6e0"><title>whisper-native.js</title></circle>
+<circle cx="286" cy="164" r="4.4" fill="#8fb6e0"><title>whisper-worker.js</title></circle>
+<circle cx="300" cy="164" r="4.4" fill="#8fb6e0"><title>whisper.js</title></circle>
+<text x="28" y="194">6-compute</text>
+<circle cx="132" cy="190" r="4.4" fill="#8fb6e0"><title>air.js</title></circle>
+<circle cx="146" cy="190" r="4.4" fill="#8fb6e0"><title>compute.js</title></circle>
+<circle cx="160" cy="190" r="4.4" fill="#8fb6e0"><title>cuts.js</title></circle>
+<circle cx="174" cy="190" r="4.4" fill="#8fb6e0"><title>dtw.js</title></circle>
+<circle cx="188" cy="190" r="4.4" fill="#8fb6e0"><title>embed-native.js</title></circle>
+<circle cx="202" cy="190" r="4.4" fill="#8fb6e0"><title>embed.js</title></circle>
+<circle cx="216" cy="190" r="4.4" fill="#8fb6e0"><title>face.js</title></circle>
+<circle cx="230" cy="190" r="4.4" fill="#8fb6e0"><title>frames.js</title></circle>
+<circle cx="244" cy="190" r="4.4" fill="#8fb6e0"><title>holistic-worker.js</title></circle>
+<circle cx="258" cy="190" r="4.4" fill="#8fb6e0"><title>holistic.js</title></circle>
+<circle cx="272" cy="190" r="4.4" fill="#8fb6e0"><title>jump.js</title></circle>
+<circle cx="286" cy="190" r="4.4" fill="#8fb6e0"><title>landmarks.js</title></circle>
+<circle cx="300" cy="190" r="4.4" fill="#8fb6e0"><title>likeness.js</title></circle>
+<circle cx="314" cy="190" r="4.4" fill="#8fb6e0"><title>mask.js</title></circle>
+<circle cx="328" cy="190" r="4.4" fill="#8fb6e0"><title>mimic.js</title></circle>
+<circle cx="342" cy="190" r="4.4" fill="#8fb6e0"><title>motion.js</title></circle>
+<circle cx="356" cy="190" r="4.4" fill="#8fb6e0"><title>mp4.js</title></circle>
+<circle cx="370" cy="190" r="4.4" fill="#8fb6e0"><title>music.js</title></circle>
+<circle cx="384" cy="190" r="4.4" fill="#8fb6e0"><title>page.html</title></circle>
+<circle cx="398" cy="190" r="4.4" fill="#8fb6e0"><title>page.js</title></circle>
+<circle cx="412" cy="190" r="4.4" fill="#8fb6e0"><title>parquet.js</title></circle>
+<circle cx="426" cy="190" r="4.4" fill="#8fb6e0"><title>weigh.js</title></circle>
+<text x="28" y="220">7-similar</text>
+<circle cx="132" cy="216" r="4.4" fill="#8fb6e0"><title>across.js</title></circle>
+<circle cx="146" cy="216" r="4.4" fill="#8fb6e0"><title>alike-worker.js</title></circle>
+<circle cx="160" cy="216" r="4.4" fill="#8fb6e0"><title>alike.js</title></circle>
+<circle cx="174" cy="216" r="4.4" fill="#8fb6e0"><title>combine.js</title></circle>
+<circle cx="188" cy="216" r="4.4" fill="#8fb6e0"><title>filter.js</title></circle>
+<circle cx="202" cy="216" r="4.4" fill="#8fb6e0"><title>senses.js</title></circle>
+<circle cx="216" cy="216" r="4.4" fill="#8fb6e0"><title>words.js</title></circle>
+<text x="28" y="246">8-join</text>
+<circle cx="132" cy="242" r="4.4" fill="#8fb6e0"><title>accounts.js</title></circle>
+<circle cx="146" cy="242" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>amber-drop.js</title></circle>
+<circle cx="160" cy="242" r="4.4" fill="#8fb6e0"><title>cove-all.js</title></circle>
+<circle cx="174" cy="242" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>direct.js</title></circle>
+<circle cx="188" cy="242" r="4.4" fill="#8fb6e0"><title>fjord.js</title></circle>
+<circle cx="202" cy="242" r="4.4" fill="#8fb6e0"><title>flow.js</title></circle>
+<circle cx="216" cy="242" r="4.4" fill="#8fb6e0"><title>give.js</title></circle>
+<circle cx="230" cy="242" r="4.4" fill="#8fb6e0"><title>grant.js</title></circle>
+<circle cx="244" cy="242" r="4.4" fill="#8fb6e0"><title>group-points.js</title></circle>
+<circle cx="258" cy="242" r="4.4" fill="#8fb6e0"><title>group.js</title></circle>
+<circle cx="272" cy="242" r="4.4" fill="#8fb6e0"><title>join.js</title></circle>
+<circle cx="286" cy="242" r="4.4" fill="#8fb6e0"><title>key-for.js</title></circle>
+<circle cx="300" cy="242" r="4.4" fill="#8fb6e0"><title>known.js</title></circle>
+<circle cx="314" cy="242" r="4.4" fill="#8fb6e0"><title>mirror.js</title></circle>
+<circle cx="328" cy="242" r="4.4" fill="#8fb6e0"><title>move.js</title></circle>
+<circle cx="342" cy="242" r="4.4" fill="#8fb6e0"><title>own-password.js</title></circle>
+<circle cx="356" cy="242" r="4.4" fill="#8fb6e0"><title>own-tide.js</title></circle>
+<circle cx="370" cy="242" r="4.4" fill="#8fb6e0"><title>pass-request.js</title></circle>
+<circle cx="384" cy="242" r="4.4" fill="#8fb6e0"><title>provision.js</title></circle>
+<circle cx="398" cy="242" r="4.4" fill="#8fb6e0"><title>remove-request.js</title></circle>
+<circle cx="412" cy="242" r="4.4" fill="#8fb6e0"><title>rename.js</title></circle>
+<circle cx="426" cy="242" r="4.4" fill="#8fb6e0"><title>rule.js</title></circle>
+<circle cx="440" cy="242" r="4.4" fill="#8fb6e0"><title>signers.js</title></circle>
+<circle cx="454" cy="242" r="4.4" fill="#8fb6e0"><title>state.js</title></circle>
+<circle cx="468" cy="242" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>swarm.js</title></circle>
+<circle cx="482" cy="242" r="4.4" fill="#8fb6e0"><title>tide.js</title></circle>
+<circle cx="496" cy="242" r="4.4" fill="#8fb6e0"><title>tides.js</title></circle>
+<circle cx="510" cy="242" r="4.4" fill="#8fb6e0"><title>via-api.js</title></circle>
+<circle cx="524" cy="242" r="4.4" fill="#8fb6e0"><title>welcome.js</title></circle>
+<circle cx="538" cy="242" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>who-tree.js</title></circle>
+<text x="28" y="272">9-ui</text>
+<circle cx="132" cy="268" r="4.4" fill="#8fb6e0"><title>age.js</title></circle>
+<circle cx="146" cy="268" r="4.4" fill="#8fb6e0"><title>ahead.js</title></circle>
+<circle cx="160" cy="268" r="5.4" fill="#D85A30"><title>app.js</title></circle>
+<circle cx="174" cy="268" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>basemap.js</title></circle>
+<circle cx="188" cy="268" r="4.4" fill="#8fb6e0"><title>bloom-work.js</title></circle>
+<circle cx="202" cy="268" r="4.4" fill="#8fb6e0"><title>bloom.js</title></circle>
+<circle cx="216" cy="268" r="4.4" fill="#8fb6e0"><title>boot.js</title></circle>
+<circle cx="230" cy="268" r="4.4" fill="#8fb6e0"><title>calm.js</title></circle>
+<circle cx="244" cy="268" r="4.4" fill="#8fb6e0"><title>camera.js</title></circle>
+<circle cx="258" cy="268" r="4.4" fill="#8fb6e0"><title>channels.js</title></circle>
+<circle cx="272" cy="268" r="4.4" fill="#8fb6e0"><title>chips.js</title></circle>
+<circle cx="286" cy="268" r="4.4" fill="#8fb6e0"><title>closing.js</title></circle>
+<circle cx="300" cy="268" r="4.4" fill="#8fb6e0"><title>colour-ring.js</title></circle>
+<circle cx="314" cy="268" r="4.4" fill="#8fb6e0"><title>colours.js</title></circle>
+<circle cx="328" cy="268" r="4.4" fill="#8fb6e0"><title>computed.js</title></circle>
+<circle cx="342" cy="268" r="4.4" fill="#8fb6e0"><title>confirm-moon.js</title></circle>
+<circle cx="356" cy="268" r="4.4" fill="#8fb6e0"><title>confirm-page.js</title></circle>
+<circle cx="370" cy="268" r="4.4" fill="#8fb6e0"><title>connections.js</title></circle>
+<circle cx="384" cy="268" r="4.4" fill="#8fb6e0"><title>cove-app.js</title></circle>
+<circle cx="398" cy="268" r="4.4" fill="#8fb6e0"><title>cove-chord.js</title></circle>
+<circle cx="412" cy="268" r="4.4" fill="#8fb6e0"><title>cove-view.js</title></circle>
+<circle cx="426" cy="268" r="4.4" fill="#8fb6e0"><title>cuts-music.js</title></circle>
+<circle cx="440" cy="268" r="5.4" fill="#D85A30"><title>debug.js</title></circle>
+<circle cx="454" cy="268" r="4.4" fill="#8fb6e0"><title>device-keys.js</title></circle>
+<circle cx="468" cy="268" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>direct.js</title></circle>
+<circle cx="482" cy="268" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>dune-map.js</title></circle>
+<circle cx="496" cy="268" r="4.4" fill="#8fb6e0"><title>eaf-take.js</title></circle>
+<circle cx="510" cy="268" r="4.4" fill="#8fb6e0"><title>emergency.js</title></circle>
+<circle cx="524" cy="268" r="4.4" fill="#8fb6e0"><title>film.js</title></circle>
+<circle cx="538" cy="268" r="4.4" fill="#8fb6e0"><title>fly.js</title></circle>
+<circle cx="552" cy="268" r="4.4" fill="#8fb6e0"><title>folders.js</title></circle>
+<circle cx="566" cy="268" r="4.4" fill="#8fb6e0"><title>form.js</title></circle>
+<circle cx="580" cy="268" r="4.4" fill="#8fb6e0"><title>frame.js</title></circle>
+<circle cx="594" cy="268" r="4.4" fill="#8fb6e0"><title>gesture-table.js</title></circle>
+<circle cx="608" cy="268" r="5.4" fill="#D85A30"><title>gestures-take.js</title></circle>
+<circle cx="622" cy="268" r="4.4" fill="#8fb6e0"><title>glyph.js</title></circle>
+<circle cx="636" cy="268" r="4.4" fill="#8fb6e0"><title>graph-hand.js</title></circle>
+<circle cx="650" cy="268" r="4.4" fill="#8fb6e0"><title>graph-lines.js</title></circle>
+<circle cx="664" cy="268" r="4.4" fill="#8fb6e0"><title>graph-space.js</title></circle>
+<circle cx="678" cy="268" r="4.4" fill="#8fb6e0"><title>heard.js</title></circle>
+<circle cx="692" cy="268" r="4.4" fill="#8fb6e0"><title>hint.js</title></circle>
+<circle cx="132" cy="282" r="4.4" fill="#8fb6e0"><title>intake.js</title></circle>
+<circle cx="146" cy="282" r="4.4" fill="#8fb6e0"><title>keychain.js</title></circle>
+<circle cx="160" cy="282" r="4.4" fill="#8fb6e0"><title>lantern.js</title></circle>
+<circle cx="174" cy="282" r="4.4" fill="#8fb6e0"><title>layout.js</title></circle>
+<circle cx="188" cy="282" r="4.4" fill="#8fb6e0"><title>level.js</title></circle>
+<circle cx="202" cy="282" r="4.4" fill="#8fb6e0"><title>light-ring.js</title></circle>
+<circle cx="216" cy="282" r="4.4" fill="#8fb6e0"><title>likeness-flow.js</title></circle>
+<circle cx="230" cy="282" r="4.4" fill="#8fb6e0"><title>limits-kept.js</title></circle>
+<circle cx="244" cy="282" r="4.4" fill="#8fb6e0"><title>line-clip.js</title></circle>
+<circle cx="258" cy="282" r="4.4" fill="#8fb6e0"><title>line.js</title></circle>
+<circle cx="272" cy="282" r="4.4" fill="#8fb6e0"><title>lines-full.js</title></circle>
+<circle cx="286" cy="282" r="5.4" fill="#D85A30"><title>look.css</title></circle>
+<circle cx="300" cy="282" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>map-wave.js</title></circle>
+<circle cx="314" cy="282" r="4.4" fill="#8fb6e0"><title>media.js</title></circle>
+<circle cx="328" cy="282" r="4.4" fill="#8fb6e0"><title>morph.js</title></circle>
+<circle cx="342" cy="282" r="4.4" fill="#8fb6e0"><title>motion.js</title></circle>
+<circle cx="356" cy="282" r="4.4" fill="#8fb6e0"><title>native-keys.js</title></circle>
+<circle cx="370" cy="282" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>near-media.js</title></circle>
+<circle cx="384" cy="282" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>near.js</title></circle>
+<circle cx="398" cy="282" r="4.4" fill="#8fb6e0"><title>nest.js</title></circle>
+<circle cx="412" cy="282" r="4.4" fill="#8fb6e0"><title>note-view.js</title></circle>
+<circle cx="426" cy="282" r="4.4" fill="#8fb6e0"><title>onboarding-steps.js</title></circle>
+<circle cx="440" cy="282" r="4.4" fill="#8fb6e0"><title>open-ask.js</title></circle>
+<circle cx="454" cy="282" r="4.4" fill="#8fb6e0"><title>paint-over.js</title></circle>
+<circle cx="468" cy="282" r="4.4" fill="#8fb6e0"><title>paint-sharing.js</title></circle>
+<circle cx="482" cy="282" r="4.4" fill="#8fb6e0"><title>paint-similar.js</title></circle>
+<circle cx="496" cy="282" r="5.4" fill="#D85A30"><title>paint.js</title></circle>
+<circle cx="510" cy="282" r="4.4" fill="#8fb6e0"><title>pass-flow.js</title></circle>
+<circle cx="524" cy="282" r="4.4" fill="#8fb6e0"><title>passkey.js</title></circle>
+<circle cx="538" cy="282" r="4.4" fill="#8fb6e0"><title>persons-boot.js</title></circle>
+<circle cx="552" cy="282" r="4.4" fill="#8fb6e0"><title>persons.js</title></circle>
+<circle cx="566" cy="282" r="4.4" fill="#8fb6e0"><title>player.js</title></circle>
+<circle cx="580" cy="282" r="4.4" fill="#8fb6e0"><title>ready.js</title></circle>
+<circle cx="594" cy="282" r="4.4" fill="#8fb6e0"><title>render.js</title></circle>
+<circle cx="608" cy="282" r="4.4" fill="#8fb6e0"><title>rest.js</title></circle>
+<circle cx="622" cy="282" r="4.4" fill="#8fb6e0"><title>safe.js</title></circle>
+<circle cx="636" cy="282" r="4.4" fill="#8fb6e0"><title>seen.js</title></circle>
+<circle cx="650" cy="282" r="4.4" fill="#8fb6e0"><title>settings.js</title></circle>
+<circle cx="664" cy="282" r="4.4" fill="#8fb6e0"><title>share-accounts.js</title></circle>
+<circle cx="678" cy="282" r="4.4" fill="#8fb6e0"><title>share-add.js</title></circle>
+<circle cx="692" cy="282" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>share-amber.js</title></circle>
+<circle cx="132" cy="296" r="4.4" fill="#8fb6e0"><title>share-api.js</title></circle>
+<circle cx="146" cy="296" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>share-contacts.js</title></circle>
+<circle cx="160" cy="296" r="4.4" fill="#8fb6e0"><title>share-found.js</title></circle>
+<circle cx="174" cy="296" r="4.4" fill="#8fb6e0"><title>share-give.js</title></circle>
+<circle cx="188" cy="296" r="4.4" fill="#8fb6e0"><title>share-group.js</title></circle>
+<circle cx="202" cy="296" r="4.4" fill="#8fb6e0"><title>share-menu.js</title></circle>
+<circle cx="216" cy="296" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>share-near.js</title></circle>
+<circle cx="230" cy="296" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>share-swarm.js</title></circle>
+<circle cx="244" cy="296" r="4.4" fill="#8fb6e0"><title>share-tide.js</title></circle>
+<circle cx="258" cy="296" r="4.4" fill="#8fb6e0"><title>share-views.js</title></circle>
+<circle cx="272" cy="296" r="5.4" fill="#D85A30"><title>sharing-engine.js</title></circle>
+<circle cx="286" cy="296" r="4.4" fill="#8fb6e0"><title>sharing-view.js</title></circle>
+<circle cx="300" cy="296" r="4.4" fill="#8fb6e0"><title>sheet-open.js</title></circle>
+<circle cx="314" cy="296" r="4.4" fill="#8fb6e0"><title>similar-alike.js</title></circle>
+<circle cx="328" cy="296" r="4.4" fill="#8fb6e0"><title>similar-arrange.js</title></circle>
+<circle cx="342" cy="296" r="4.4" fill="#8fb6e0"><title>similar-filter.js</title></circle>
+<circle cx="356" cy="296" r="4.4" fill="#8fb6e0"><title>similar-flow.js</title></circle>
+<circle cx="370" cy="296" r="4.4" fill="#8fb6e0"><title>similar-lagoon.js</title></circle>
+<circle cx="384" cy="296" r="4.4" fill="#8fb6e0"><title>similar-range.js</title></circle>
+<circle cx="398" cy="296" r="4.4" fill="#8fb6e0"><title>similar-view.js</title></circle>
+<circle cx="412" cy="296" r="4.4" fill="#8fb6e0"><title>similar-zoom.js</title></circle>
+<circle cx="426" cy="296" r="4.4" fill="#8fb6e0"><title>start-ask.js</title></circle>
+<circle cx="440" cy="296" r="4.4" fill="#8fb6e0"><title>strands.js</title></circle>
+<circle cx="454" cy="296" r="4.4" fill="#8fb6e0"><title>stream.js</title></circle>
+<circle cx="468" cy="296" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>swarm-view.js</title></circle>
+<circle cx="482" cy="296" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>swell-words.js</title></circle>
+<circle cx="496" cy="296" r="4.4" fill="#8fb6e0"><title>swipe.js</title></circle>
+<circle cx="510" cy="296" r="4.4" fill="#8fb6e0"><title>system-share.js</title></circle>
+<circle cx="524" cy="296" r="4.4" fill="#8fb6e0"><title>take-flow.js</title></circle>
+<circle cx="538" cy="296" r="4.4" fill="#8fb6e0"><title>take-state.js</title></circle>
+<circle cx="552" cy="296" r="4.4" fill="#8fb6e0"><title>thoughts-ask.js</title></circle>
+<circle cx="566" cy="296" r="4.4" fill="#8fb6e0"><title>tide-motion.js</title></circle>
+<circle cx="580" cy="296" r="4.4" fill="#8fb6e0"><title>touch.js</title></circle>
+<circle cx="594" cy="296" r="4.4" fill="#8fb6e0"><title>turn.js</title></circle>
+<circle cx="608" cy="296" r="4.4" fill="#8fb6e0"><title>view/earth.js</title></circle>
+<circle cx="622" cy="296" r="4.4" fill="#8fb6e0"><title>view/sheet-charts.js</title></circle>
+<circle cx="636" cy="296" r="4.4" fill="#8fb6e0"><title>view/sheet-context.js</title></circle>
+<circle cx="650" cy="296" r="4.4" fill="#8fb6e0"><title>view/sheet-cover.js</title></circle>
+<circle cx="664" cy="296" r="4.4" fill="#8fb6e0"><title>view/sheet-pages.js</title></circle>
+<circle cx="678" cy="296" r="4.4" fill="#8fb6e0"><title>voice-similar.js</title></circle>
+<circle cx="692" cy="296" r="4.4" fill="#8fb6e0"><title>who-peek.js</title></circle>
+<circle cx="132" cy="310" r="4.4" fill="#8fb6e0"><title>x-strands.js</title></circle>
+<text x="28" y="340">icons</text>
+<circle cx="132" cy="336" r="4.4" fill="#8fb6e0"><title>apple-touch-icon.png</title></circle>
+<circle cx="146" cy="336" r="4.4" fill="#8fb6e0"><title>icon-192.png</title></circle>
+<circle cx="160" cy="336" r="4.4" fill="#8fb6e0"><title>icon-512.png</title></circle>
+<circle cx="174" cy="336" r="4.4" fill="#8fb6e0"><title>icon-maskable-512.png</title></circle>
+<circle cx="188" cy="336" r="4.4" fill="#8fb6e0"><title>icon.svg</title></circle>
+<text x="28" y="366">web</text>
+<circle cx="132" cy="362" r="4.4" fill="#8fb6e0"><title>confirm.html</title></circle>
+<circle cx="146" cy="362" r="4.4" fill="#8fb6e0"><title>index.html</title></circle>
+<circle cx="160" cy="362" r="4.4" fill="#8fb6e0"><title>manifest.json</title></circle>
+<circle cx="174" cy="362" r="4.4" fill="#8fb6e0"><title>project.json</title></circle>
+<circle cx="188" cy="362" r="4.4" fill="#8fb6e0"><title>sw.js</title></circle>
+<circle cx="33" cy="396" r="5.4" fill="#D85A30"><title>kam mit diesem Sync</title></circle>
+<text class="m" x="46" y="400">kam mit diesem Sync</text>
+<circle cx="217" cy="396" r="4.4" fill="#8fb6e0"><title>in App und Lite</title></circle>
+<text class="m" x="230" y="400">in App und Lite</text>
+<circle cx="367" cy="396" r="3.7" fill="#fffdfb" stroke="#8fb6e0" stroke-width="1.8"><title>Platzhalter</title></circle>
+<text class="m" x="380" y="400">Platzhalter</text>
+<circle cx="491" cy="396" r="3.7" fill="none" stroke="#b9b6ad" stroke-width="1.4" stroke-dasharray="2 2"><title>nur in der App</title></circle>
+<text class="m" x="504" y="400">nur in der App</text>
+</svg>

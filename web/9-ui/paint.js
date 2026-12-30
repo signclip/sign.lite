@@ -211,7 +211,7 @@ export function rangeSvg(range, L) {
 /**
  * Where a take lands, at the take like its strands (18.12., layout.js landsPieces): left of the button its sharing points,
  * mint with a folder's form (a thing upright), right of it its swarm, blue and round (someone one, a group three, a moment
- * with a dashed ring); its name only while a finger holds it, outside the window. A piece tapped = into the choice for
+ * with a dashed ring); dashed = the take is on its way there (30.12.); its name only while a finger holds it, outside the window. A piece tapped = into the choice for
  * similar (gestures-take.js lands:…).
  */
 export function landsSvg(pieces, k = 1, { held = null, form = null, on = true } = {}) { // on = false: the pieces alone (takeSvg draws the held name last, over the takes)
@@ -223,7 +223,7 @@ export function landsSvg(pieces, k = 1, { held = null, form = null, on = true } 
     if (p.kind === 'device') return `<rect class="land-bead" x="${f(x - 2.8 * k)}" y="${f(y - 4.4 * k)}" width="${f(5.6 * k)}" height="${f(8.8 * k)}" rx="${f(1.4 * k)}"/>`; // a thing: upright
     return `<rect class="land-bead" x="${f(x - 4.2 * k)}" y="${f(y - 3.2 * k)}" width="${f(8.4 * k)}" height="${f(6.4 * k)}" rx="${f(1.3 * k)}"/>`; }; // a folder, an area: rx = a fifth of its height
   const held1 = on && held && form ? pieces.find((p) => p.key === held) : null;
-  return pieces.map((p) => `<g class="lands ${isPoint(p.kind) ? 'point' : 'swarm-k'} ${p.kind ?? 'sharing'}"><path class="land-arc" d="${p.d}"/>${bead(p)}<path class="hit" data-role="lands:${p.kind ?? 'sharing'}:${esc(p.key)}" d="${p.d}"/></g>`).join('') + (held1 ? landNameSvg(held1, k, form) : '');
+  return pieces.map((p) => `<g class="lands ${isPoint(p.kind) ? 'point' : 'swarm-k'} ${p.kind ?? 'sharing'}${p.way ? ' way' : ''}"><path class="land-arc" d="${p.d}"/>${bead(p)}<path class="hit" data-role="lands:${p.kind ?? 'sharing'}:${esc(p.key)}" d="${p.d}"/></g>`).join('') + (held1 ? landNameSvg(held1, k, form) : '');
 }
 /**
  * A piece's name while a finger holds it (18.12., user: „iwie komisch wenn Text in Fenster“): a label outside the window
